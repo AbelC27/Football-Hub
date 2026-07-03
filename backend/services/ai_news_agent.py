@@ -62,6 +62,7 @@ logger = logging.getLogger(__name__)
 
 GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
+GEMINI_MODEL = "gemini-2.5-flash"
 
 REQUEST_TIMEOUT_SECONDS = 120.0
 
@@ -429,7 +430,7 @@ def persist_article(
         league_id=league_id,
         home_team_id=home_team_id,
         away_team_id=away_team_id,
-        model_name=OPENROUTER_MODEL,
+        model_name=GEMINI_MODEL,
         dedupe_key=dedupe_key,
         is_published=True,
     )

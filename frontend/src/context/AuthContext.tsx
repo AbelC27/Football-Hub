@@ -17,6 +17,7 @@ interface AuthContextType {
     token: string | null;
     login: () => void;
     logout: () => Promise<void>;
+    refreshUser: () => Promise<void>;
     isAuthenticated: boolean;
     loading: boolean;
 }
@@ -85,6 +86,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         router.push('/');
     };
 
+    // Re-fetch the profile (e.g. after favorites change) so consumers like the
+    // dashboard reflect the update immediately instead of waiting for the next
+    // session refresh.
+    const refreshUser = async () => {
+        if (token) {
+            await fetchUser(token);
+        }
+    };
+
     const logout = async () => {
         setLoading(true);
         await supabase.auth.signOut();
@@ -95,7 +105,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
 
     return (
-        <AuthContext.Provider value={{ user, token, login, logout, isAuthenticated: !!user, loading }}>
+        <AuthContext.Provider value={{ user, token, login, logout, refreshUser, isAuthenticated: !!user, loading }}>
             {children}
         </AuthContext.Provider>
     );

@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import { getPlayerEnhanced, PlayerDetailed } from '@/lib/api';
 import { LoadingSpinner } from '@/components/LoadingSpinner';
 import { EnhancedPlayerCard } from '@/components/EnhancedPlayerCard';
+import { PlayerInsights } from '@/components/PlayerInsights';
 import { ArrowLeft, Info } from 'lucide-react';
 import Link from 'next/link';
 
@@ -25,7 +26,7 @@ export default function PlayerDetailPage() {
 
     if (loading) {
         return (
-            <main className="min-h-screen bg-neutral-950 text-neutral-200 p-4 md:p-8">
+            <main className="min-h-screen bg-background text-foreground p-4 md:p-8">
                 <div className="max-w-7xl mx-auto">
                     <LoadingSpinner />
                 </div>
@@ -35,7 +36,7 @@ export default function PlayerDetailPage() {
 
     if (!player) {
         return (
-            <main className="min-h-screen bg-neutral-950 text-neutral-200 p-4 md:p-8">
+            <main className="min-h-screen bg-background text-foreground p-4 md:p-8">
                 <div className="max-w-7xl mx-auto text-center py-20">
                     <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Player not found</h1>
                 </div>
@@ -44,7 +45,7 @@ export default function PlayerDetailPage() {
     }
 
     return (
-        <main className="min-h-screen bg-neutral-950 text-neutral-200 p-4 md:p-8">
+        <main className="min-h-screen bg-background text-foreground p-4 md:p-8">
             <div className="max-w-7xl mx-auto">
                 {/* Back Button */}
                 <Link href={player.team ? `/team/${player.team.id}` : '/teams'}>
@@ -125,13 +126,8 @@ export default function PlayerDetailPage() {
                             </div>
                         </div>
 
-                        {/* Note about Stats */}
-                        <div className="bg-blue-50 dark:bg-blue-900/20 border-2 border-blue-200 dark:border-blue-800 rounded-2xl p-6">
-                            <h3 className="font-bold text-blue-900 dark:text-blue-300 mb-2">📊 Player Stats Coming Soon</h3>
-                            <p className="text-sm text-blue-800 dark:text-blue-400">
-                                Detailed player statistics including pace, shooting, passing, dribbling, defending, and physical attributes will be available once we integrate additional player data sources.
-                            </p>
-                        </div>
+                        {/* Player Visualizations */}
+                        <PlayerInsights player={player} />
                     </div>
                 </div>
             </div>

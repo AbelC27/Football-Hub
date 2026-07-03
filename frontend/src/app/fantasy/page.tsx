@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -24,6 +24,7 @@ import {
   saveFantasyMatchdayPicks,
   saveFantasyPlayerSquad,
 } from "@/lib/api";
+import { celebrate } from "@/components/Confetti";
 import {
   FANTASY_BUDGET_CAP,
   FANTASY_POSITION_LIMITS,
@@ -245,6 +246,16 @@ export default function FantasyPage() {
     enabled: isAuthenticated && activeTab === "leaderboard",
     staleTime: 15_000,
   });
+
+  // Celebrate when this matchday's points first come back positive.
+  const celebratedPointsKey = useRef<string | null>(null);
+  useEffect(() => {
+    const total = pointsQuery.data?.total_points;
+    if (typeof total !== "number" || total <= 0) return;
+    if (celebratedPointsKey.current === matchdayKey) return;
+    celebratedPointsKey.current = matchdayKey;
+    celebrate({ particleCount: 160 });
+  }, [pointsQuery.data, matchdayKey]);
 
   const legacyTeamsQuery = useQuery({
     queryKey: ["legacy-fantasy-teams"],
@@ -870,9 +881,6 @@ export default function FantasyPage() {
 
               <div className="space-y-3 rounded-xl border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-neutral-950/40">
                 <h3 className="text-lg font-bold text-neutral-800 dark:text-neutral-100">Transfers</h3>
-                <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                  Transfer rules are enforced server-side: position-for-position swaps, budget cap, max 3 from the same team, and deadline lock.
-                </p>
 
                 <div className="grid gap-3 md:grid-cols-3">
                   <select

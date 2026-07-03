@@ -1,14 +1,15 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { TrendingUp, TrendingDown, Trophy, Medal } from 'lucide-react';
+import Link from 'next/link';
+import { Trophy, Medal, ChevronRight } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { LoadingSpinner } from './LoadingSpinner';
 
 const API_BASE_URL = "http://localhost:8000/api/v1";
 
 export interface TeamStanding {
-    rank: number; // Changed from position to match API
+    rank: number;
     team_id: number;
     team_name: string;
     team_logo?: string;
@@ -26,23 +27,40 @@ export interface TeamStanding {
 async function getStandings(leagueId: number): Promise<TeamStanding[]> {
     const res = await fetch(`${API_BASE_URL}/league/${leagueId}/standings`);
     if (!res.ok) throw new Error("Failed to fetch standings");
-    return res.json();
+    const payload = await res.json();
+    // Tournament leagues return a grouped object; this flat table only renders
+    // regular leagues, so guard against the non-array shape.
+    return Array.isArray(payload) ? payload : [];
 }
 
-const FormIndicator = ({ form }: { form: string }) => {
-    if (!form) return null;
+type Zone = 'champions' | 'europa' | 'relegation' | null;
+
+function getZone(rank: number, total: number): Zone {
+    if (rank <= 4) return 'champions';
+    if (rank <= 6) return 'europa';
+    if (total > 6 && rank >= total - 2) return 'relegation';
+    return null;
+}
+
+const ZONE_BAR: Record<Exclude<Zone, null>, string> = {
+    champions: 'var(--accent)',
+    europa: 'var(--brand)',
+    relegation: 'var(--loss)',
+};
+
+const FormPills = ({ form }: { form: string }) => {
+    if (!form) return <span className="text-xs text-muted">—</span>;
     return (
         <div className="flex gap-1">
             {form.split('').slice(-5).map((result, idx) => (
-                <div
+                <span
                     key={idx}
-                    className={`w-9 h-9 rounded-none flex items-center justify-center text-sm font-bold shadow-sm ${result === 'W' ? 'bg-green-500 text-white' :
-                            result === 'D' ? 'bg-yellow-500 text-white' :
-                                'bg-red-500 text-white'
-                        }`}
+                    title={result === 'W' ? 'Win' : result === 'D' ? 'Draw' : 'Loss'}
+                    className="flex h-6 w-6 items-center justify-center rounded-md text-xs font-bold text-white"
+                    style={{ background: result === 'W' ? 'var(--win)' : result === 'D' ? 'var(--draw)' : 'var(--loss)' }}
                 >
                     {result}
-                </div>
+                </span>
             ))}
         </div>
     );
@@ -67,6 +85,8 @@ export function StandingsTable({ leagueId = 2021, leagueName = "Premier League" 
 
     if (loading) return <LoadingSpinner />;
 
+    const total = standings.length;
+
     return (
         <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -75,88 +95,91 @@ export function StandingsTable({ leagueId = 2021, leagueName = "Premier League" 
             className="w-full"
         >
             <div className="mb-6 flex items-center gap-3">
-                <Trophy className="w-8 h-8 text-yellow-500" />
-                <h2 className="text-3xl font-black text-gray-900 dark:text-white">
-                    {leagueName} Standings
-                </h2>
+                <Trophy className="h-8 w-8 text-draw" />
+                <h2 className="text-3xl font-black text-foreground">{leagueName} Standings</h2>
             </div>
 
-            <div className="overflow-x-auto rounded-xl shadow-xl">
-                <table className="w-full text-sm bg-white dark:bg-gray-800">
+            <div className="overflow-x-auto rounded-xl border border-border shadow-xl">
+                <table className="w-full bg-surface text-sm">
                     <thead>
-                        <tr className="bg-gradient-to-r from-blue-600 to-purple-600 text-white">
-                            <th className="text-left p-4 font-bold">#</th>
-                            <th className="text-left p-4 font-bold">Team</th>
-                            <th className="text-center p-4 font-bold hidden sm:table-cell">P</th>
-                            <th className="text-center p-4 font-bold hidden md:table-cell">W</th>
-                            <th className="text-center p-4 font-bold hidden md:table-cell">D</th>
-                            <th className="text-center p-4 font-bold hidden md:table-cell">L</th>
-                            <th className="text-center p-4 font-bold hidden lg:table-cell">GF</th>
-                            <th className="text-center p-4 font-bold hidden lg:table-cell">GA</th>
-                            <th className="text-center p-4 font-bold">GD</th>
-                            <th className="text-center p-4 font-bold">Pts</th>
-                            <th className="text-center p-4 font-bold hidden xl:table-cell">Form</th>
+                        <tr className="bg-surface-2 text-muted">
+                            <th className="p-4 text-left font-bold">#</th>
+                            <th className="p-4 text-left font-bold">Team</th>
+                            <th className="hidden p-4 text-center font-bold sm:table-cell">P</th>
+                            <th className="hidden p-4 text-center font-bold md:table-cell">W</th>
+                            <th className="hidden p-4 text-center font-bold md:table-cell">D</th>
+                            <th className="hidden p-4 text-center font-bold md:table-cell">L</th>
+                            <th className="hidden p-4 text-center font-bold lg:table-cell">GF</th>
+                            <th className="hidden p-4 text-center font-bold lg:table-cell">GA</th>
+                            <th className="p-4 text-center font-bold">GD</th>
+                            <th className="p-4 text-center font-bold">Pts</th>
+                            <th className="hidden p-4 text-center font-bold xl:table-cell">Form</th>
+                            <th className="p-4" aria-hidden />
                         </tr>
                     </thead>
                     <tbody>
                         {standings.map((team, idx) => {
-                            const isChampionsLeague = team.rank <= 4;
-                            const isRelegation = team.rank >= standings.length - 2;
-
+                            const zone = getZone(team.rank, total);
                             return (
                                 <motion.tr
                                     key={team.team_id}
                                     initial={{ opacity: 0, x: -20 }}
                                     animate={{ opacity: 1, x: 0 }}
                                     transition={{ delay: idx * 0.02 }}
-                                    className={`border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors ${isChampionsLeague ? 'bg-blue-50/50 dark:bg-blue-900/10' :
-                                            isRelegation ? 'bg-red-50/50 dark:bg-red-900/10' :
-                                                ''
-                                        }`}
+                                    onClick={() => { window.location.href = `/team/${team.team_id}`; }}
+                                    className="group cursor-pointer border-b border-border transition-colors hover:bg-surface-2"
                                 >
                                     <td className="p-4">
                                         <div className="flex items-center gap-2">
-                                            {team.rank === 1 && <Medal className="w-5 h-5 text-yellow-500" />}
-                                            {team.rank === 2 && <Medal className="w-5 h-5 text-gray-400" />}
-                                            {team.rank === 3 && <Medal className="w-5 h-5 text-orange-600" />}
-                                            <span className="font-bold text-gray-900 dark:text-white">{team.rank}</span>
+                                            <span
+                                                className="h-8 w-1 rounded-full"
+                                                style={{ background: zone ? ZONE_BAR[zone] : 'transparent' }}
+                                                aria-hidden
+                                            />
+                                            {team.rank === 1 && <Medal className="h-5 w-5 text-draw" />}
+                                            {team.rank === 2 && <Medal className="h-5 w-5 text-muted" />}
+                                            {team.rank === 3 && <Medal className="h-5 w-5 text-orange-600" />}
+                                            <span className="font-bold text-foreground">{team.rank}</span>
                                         </div>
                                     </td>
                                     <td className="p-4">
-                                        <div className="flex items-center gap-3">
-                                            {team.rank === 1 && <TrendingUp className="w-4 h-4 text-green-500 hidden sm:block" />}
-                                            {team.rank === standings.length && <TrendingDown className="w-4 h-4 text-red-500 hidden sm:block" />}
+                                        <Link
+                                            href={`/team/${team.team_id}`}
+                                            onClick={(e) => e.stopPropagation()}
+                                            className="flex items-center gap-3"
+                                        >
                                             {team.team_logo ? (
-                                                <img src={team.team_logo} alt={team.team_name} className="w-8 h-8 object-contain" />
+                                                <img src={team.team_logo} alt={team.team_name} className="h-8 w-8 object-contain" />
                                             ) : (
-                                                <div className="w-8 h-8 bg-gray-200 dark:bg-gray-700 rounded-full" />
+                                                <div className="h-8 w-8 rounded-full bg-surface-3" />
                                             )}
-                                            <span className="font-semibold text-gray-900 dark:text-white">
+                                            <span className="font-semibold text-foreground group-hover:text-accent">
                                                 {team.team_name}
                                             </span>
-                                        </div>
+                                        </Link>
                                     </td>
-                                    <td className="text-center p-4 text-gray-600 dark:text-gray-300 hidden sm:table-cell">{team.played}</td>
-                                    <td className="text-center p-4 text-gray-600 dark:text-gray-300 hidden md:table-cell">{team.won}</td>
-                                    <td className="text-center p-4 text-gray-600 dark:text-gray-300 hidden md:table-cell">{team.drawn}</td>
-                                    <td className="text-center p-4 text-gray-600 dark:text-gray-300 hidden md:table-cell">{team.lost}</td>
-                                    <td className="text-center p-4 text-gray-600 dark:text-gray-300 hidden lg:table-cell">{team.goals_for}</td>
-                                    <td className="text-center p-4 text-gray-600 dark:text-gray-300 hidden lg:table-cell">{team.goals_against}</td>
-                                    <td className="text-center p-4">
-                                        <span className={`font-semibold ${team.goal_difference > 0 ? 'text-green-600 dark:text-green-400' :
-                                                team.goal_difference < 0 ? 'text-red-600 dark:text-red-400' :
-                                                    'text-gray-600 dark:text-gray-300'
-                                            }`}>
+                                    <td className="hidden p-4 text-center text-muted sm:table-cell">{team.played}</td>
+                                    <td className="hidden p-4 text-center text-muted md:table-cell">{team.won}</td>
+                                    <td className="hidden p-4 text-center text-muted md:table-cell">{team.drawn}</td>
+                                    <td className="hidden p-4 text-center text-muted md:table-cell">{team.lost}</td>
+                                    <td className="hidden p-4 text-center text-muted lg:table-cell">{team.goals_for}</td>
+                                    <td className="hidden p-4 text-center text-muted lg:table-cell">{team.goals_against}</td>
+                                    <td className="p-4 text-center">
+                                        <span
+                                            className="font-semibold"
+                                            style={{ color: team.goal_difference > 0 ? 'var(--win)' : team.goal_difference < 0 ? 'var(--loss)' : 'var(--muted)' }}
+                                        >
                                             {team.goal_difference > 0 ? '+' : ''}{team.goal_difference}
                                         </span>
                                     </td>
-                                    <td className="text-center p-4">
-                                        <span className="font-black text-lg text-gray-900 dark:text-white">
-                                            {team.points}
-                                        </span>
+                                    <td className="p-4 text-center">
+                                        <span className="text-lg font-black text-foreground">{team.points}</span>
                                     </td>
-                                    <td className="p-4 hidden xl:table-cell">
-                                        <FormIndicator form={team.form} />
+                                    <td className="hidden p-4 xl:table-cell">
+                                        <FormPills form={team.form} />
+                                    </td>
+                                    <td className="p-4 text-right">
+                                        <ChevronRight className="ml-auto h-4 w-4 text-muted opacity-0 transition group-hover:opacity-100" />
                                     </td>
                                 </motion.tr>
                             );
@@ -166,14 +189,18 @@ export function StandingsTable({ leagueId = 2021, leagueName = "Premier League" 
             </div>
 
             {/* Legend */}
-            <div className="mt-6 flex flex-wrap gap-6 text-sm justify-center">
+            <div className="mt-6 flex flex-wrap justify-center gap-6 text-sm">
                 <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 bg-blue-100 dark:bg-blue-900/20 rounded"></div>
-                    <span className="text-gray-600 dark:text-gray-400">Champions League</span>
+                    <span className="h-3 w-3 rounded" style={{ background: 'var(--accent)' }} />
+                    <span className="text-muted">Champions League</span>
                 </div>
                 <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 bg-red-100 dark:bg-red-900/20 rounded"></div>
-                    <span className="text-gray-600 dark:text-gray-400">Relegation Zone</span>
+                    <span className="h-3 w-3 rounded" style={{ background: 'var(--brand)' }} />
+                    <span className="text-muted">Europa League</span>
+                </div>
+                <div className="flex items-center gap-2">
+                    <span className="h-3 w-3 rounded" style={{ background: 'var(--loss)' }} />
+                    <span className="text-muted">Relegation</span>
                 </div>
             </div>
         </motion.div>

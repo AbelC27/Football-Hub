@@ -28,7 +28,7 @@ function useDebounce(value: string, delay: number) {
 }
 
 export default function ProfilePage() {
-    const { user, isAuthenticated, loading: authLoading } = useAuth();
+    const { user, token, refreshUser, isAuthenticated, loading: authLoading } = useAuth();
     const router = useRouter();
 
     // Team search state
@@ -56,6 +56,49 @@ export default function ProfilePage() {
             router.push('/login');
         }
     }, [authLoading, isAuthenticated, router]);
+
+    // Load the user's already-saved favorites so they show up on revisit.
+    // We read authoritative ids from /auth/me (not the possibly-stale context
+    // user), then hydrate the full team/player objects for display.
+    useEffect(() => {
+        if (!token) return;
+        let cancelled = false;
+
+        (async () => {
+            try {
+                const meRes = await fetch('http://localhost:8000/api/v1/auth/me', {
+                    headers: { Authorization: `Bearer ${token}` },
+                });
+                if (!meRes.ok) return;
+                const me = await meRes.json();
+                if (cancelled || !me) return;
+
+                if (me.favorite_team_id) {
+                    const t = await fetch(`http://localhost:8000/api/v1/teams/${me.favorite_team_id}`)
+                        .then((r) => (r.ok ? r.json() : null))
+                        .catch(() => null);
+                    if (t && !cancelled) {
+                        setSelectedTeam({ id: t.id, name: t.name, logo_url: t.logo_url, league: t.league });
+                    }
+                }
+
+                if (me.favorite_player_id) {
+                    const p = await fetch(`http://localhost:8000/api/v1/players/${me.favorite_player_id}`)
+                        .then((r) => (r.ok ? r.json() : null))
+                        .catch(() => null);
+                    if (p && !cancelled) {
+                        setSelectedPlayer({ id: p.id, name: p.name, position: p.position, team: p.team });
+                    }
+                }
+            } catch {
+                /* best-effort prefill; ignore failures */
+            }
+        })();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [token]);
 
     // Close dropdowns on outside click
     useEffect(() => {
@@ -99,12 +142,18 @@ export default function ProfilePage() {
         setSaving(true);
         setMessage('');
 
+        if (!token) {
+            setMessage('Your session has expired. Please log in again.');
+            setSaving(false);
+            return;
+        }
+
         try {
             const response = await fetch('http://localhost:8000/api/v1/user/favorites', {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    'Authorization': `Bearer ${token}`
                 },
                 body: JSON.stringify({
                     favorite_team_id: selectedTeam?.id || null,
@@ -114,8 +163,12 @@ export default function ProfilePage() {
 
             if (response.ok) {
                 setMessage('Favorites updated successfully!');
+                // Refresh the cached profile so the dashboard reflects the
+                // change immediately instead of after the next session refresh.
+                await refreshUser();
             } else {
-                setMessage('Failed to update favorites');
+                const detail = await response.json().catch(() => null);
+                setMessage(detail?.detail || 'Failed to update favorites');
             }
         } catch {
             setMessage('An error occurred');

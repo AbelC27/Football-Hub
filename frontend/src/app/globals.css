@@ -1,31 +1,140 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* ---------------------------------------------------------------------------
+   TerraBall design tokens
+   ---------------------------------------------------------------------------
+   A single source of truth for color, surface, and typography. Light values
+   live on :root, dark overrides live on .dark (next-themes adds the class)
+   and prefers-color-scheme as a no-JS fallback.
+--------------------------------------------------------------------------- */
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+:root {
+  /* Brand: pitch green + electric accent */
+  --brand: #16a34a;          /* pitch green */
+  --brand-strong: #15803d;
+  --brand-soft: #dcfce7;
+  --accent: #2563eb;         /* electric blue */
+  --accent-strong: #1d4ed8;
+  --accent-soft: #dbeafe;
+
+  /* Base surfaces */
+  --background: #f6f7f9;
+  --foreground: #0b1220;
+  --surface: #ffffff;
+  --surface-2: #f1f3f7;
+  --surface-3: #e7eaf0;
+  --border: #e2e6ee;
+  --muted: #6b7280;
+
+  /* Semantic */
+  --live: #ef4444;
+  --win: #16a34a;
+  --draw: #f59e0b;
+  --loss: #ef4444;
+
+  /* Radii / shadows */
+  --radius: 0.75rem;
+  --shadow-soft: 0 1px 2px rgba(16, 24, 40, 0.06), 0 8px 24px rgba(16, 24, 40, 0.08);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #0a0d12;
+    --foreground: #e7ecf3;
+    --surface: #11151c;
+    --surface-2: #161b24;
+    --surface-3: #1d242f;
+    --border: #232b36;
+    --muted: #94a3b8;
+    --brand-soft: #052e16;
+    --accent-soft: #0b1f3a;
+    --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.45);
   }
 }
 
 .dark {
-  --background: #0a0a0a;
-  --foreground: #ededed;
+  --background: #0a0d12;
+  --foreground: #e7ecf3;
+  --surface: #11151c;
+  --surface-2: #161b24;
+  --surface-3: #1d242f;
+  --border: #232b36;
+  --muted: #94a3b8;
+  --brand-soft: #052e16;
+  --accent-soft: #0b1f3a;
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+/* Expose tokens to Tailwind v4 utilities (bg-background, text-foreground,
+   bg-surface, border-border, text-brand, text-accent, etc.) */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-border: var(--border);
+  --color-muted: var(--muted);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-soft: var(--brand-soft);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-live: var(--live);
+  --color-win: var(--win);
+  --color-draw: var(--draw);
+  --color-loss: var(--loss);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  /* Use the Geist font that layout.tsx loads, with sensible fallbacks. */
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  /* Subtle ambient background so flat pages get depth. */
+  background-image:
+    radial-gradient(60rem 60rem at 110% -10%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 60%),
+    radial-gradient(50rem 50rem at -10% 0%, color-mix(in srgb, var(--brand) 7%, transparent), transparent 55%);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+/* Reusable glassmorphism surface. */
+.glass {
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  backdrop-filter: saturate(180%) blur(12px);
+  -webkit-backdrop-filter: saturate(180%) blur(12px);
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+}
+
+/* Live pulse ring used by the live indicator dot. */
+@keyframes terraball-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--live) 60%, transparent); }
+  70% { box-shadow: 0 0 0 0.6rem color-mix(in srgb, var(--live) 0%, transparent); }
+  100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--live) 0%, transparent); }
+}
+.live-pulse { animation: terraball-pulse 1.8s infinite; }
+
+/* Slow gradient pan for the hero card. */
+@keyframes terraball-gradient-pan {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.animate-gradient-pan {
+  background-size: 200% 200%;
+  animation: terraball-gradient-pan 8s ease infinite;
+}
+
+/* Horizontal marquee for the live-score ticker. */
+@keyframes terraball-marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.animate-marquee {
+  animation: terraball-marquee 40s linear infinite;
 }

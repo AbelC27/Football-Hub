@@ -129,6 +129,27 @@ class MatchStatistics(Base):
     fouls_home = Column(Integer)
     fouls_away = Column(Integer)
 
+class MatchLineup(Base):
+    """Official starting XI + bench for a match, sourced from api-sports.io.
+
+    ``player_id`` is the local ``Player.id`` when we could resolve the lineup
+    name to a seeded squad player (nullable otherwise). No FK constraint on
+    ``player_id`` so an unmatched name never blocks the insert.
+    """
+
+    __tablename__ = "match_lineups"
+
+    id = Column(Integer, primary_key=True, index=True)
+    match_id = Column(Integer, ForeignKey("matches.id"), index=True)
+    team_id = Column(Integer, index=True)          # local team id
+    player_id = Column(Integer, nullable=True)     # resolved local Player.id if matched
+    player_name = Column(String)
+    position = Column(String, nullable=True)       # G / D / M / F (api-sports pos)
+    shirt_number = Column(Integer, nullable=True)
+    grid = Column(String, nullable=True)           # e.g. "4:2" (row:col)
+    is_starter = Column(Boolean, default=True)
+
+
 class Standing(Base):
     __tablename__ = "standings"
     id = Column(Integer, primary_key=True, index=True)

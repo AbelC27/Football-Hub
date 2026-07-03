@@ -7,6 +7,7 @@ import { LoadingSpinner } from '@/components/LoadingSpinner';
 import { MapPin, ArrowLeft, Shield, Users2 } from 'lucide-react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
+import { getTeamColor, withAlpha } from '@/lib/teamColors';
 
 const getPositionColor = (position: string) => {
     if (position.includes('Goalkeeper') || position.includes('GK')) return 'from-yellow-500 to-orange-500';
@@ -33,7 +34,7 @@ export default function TeamDetailPage() {
 
     if (loading) {
         return (
-            <main className="min-h-screen bg-neutral-950 text-neutral-200 p-4 md:p-8">
+            <main className="min-h-screen bg-background text-foreground p-4 md:p-8">
                 <div className="max-w-7xl mx-auto">
                     <LoadingSpinner />
                 </div>
@@ -43,9 +44,9 @@ export default function TeamDetailPage() {
 
     if (!team) {
         return (
-            <main className="min-h-screen bg-neutral-950 text-neutral-200 p-4 md:p-8">
+            <main className="min-h-screen bg-background text-foreground p-4 md:p-8">
                 <div className="max-w-7xl mx-auto text-center py-20">
-                    <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Team not found</h1>
+                    <h1 className="text-3xl font-bold text-foreground">Team not found</h1>
                 </div>
             </main>
         );
@@ -58,8 +59,10 @@ export default function TeamDetailPage() {
         { key: 'Attacker', label: 'Attackers', icon: Users2, color: 'red' }
     ];
 
+    const teamColor = getTeamColor(team.name);
+
     return (
-        <main className="min-h-screen bg-neutral-950 text-neutral-200 p-4 md:p-8">
+        <main className="min-h-screen bg-background text-foreground p-4 md:p-8">
             <div className="max-w-7xl mx-auto">
                 {/* Back Button */}
                 <Link href="/teams">
@@ -69,41 +72,52 @@ export default function TeamDetailPage() {
                     </button>
                 </Link>
 
-                {/* Team Header */}
-                <div className="bg-white dark:bg-gray-800 rounded-2xl p-8 mb-8 shadow-xl">
-                    <div className="flex flex-col md:flex-row items-center gap-8">
+                {/* Team Header — tinted with the club's primary color */}
+                <div
+                    className="relative overflow-hidden rounded-2xl p-8 mb-8 shadow-xl border border-border"
+                    style={{
+                        background: `linear-gradient(135deg, ${teamColor.primary} 0%, ${withAlpha(teamColor.primary, 0.7)} 55%, var(--surface) 140%)`,
+                        color: teamColor.onPrimary,
+                    }}
+                >
+                    {/* Soft glow accents */}
+                    <div
+                        className="pointer-events-none absolute -top-16 -right-10 h-64 w-64 rounded-full blur-3xl opacity-40"
+                        style={{ background: teamColor.onPrimary }}
+                    />
+                    <div className="relative flex flex-col md:flex-row items-center gap-8">
                         {/* Team Logo */}
-                        <div className="w-32 h-32 flex items-center justify-center">
+                        <div className="w-32 h-32 flex items-center justify-center rounded-2xl bg-white/15 p-3 backdrop-blur-sm">
                             {team.logo_url ? (
                                 <img src={team.logo_url} alt={team.name} className="w-full h-full object-contain" />
                             ) : (
-                                <div className="w-full h-full bg-gradient-to-br from-gray-200 to-gray-300 dark:from-gray-700 dark:to-gray-600 rounded-full" />
+                                <div className="w-full h-full bg-white/20 rounded-full" />
                             )}
                         </div>
 
                         {/* Team Info */}
                         <div className="flex-1 text-center md:text-left">
-                            <h1 className="text-5xl font-black text-gray-900 dark:text-white mb-4">
+                            <h1 className="text-5xl font-black mb-4" style={{ color: teamColor.onPrimary }}>
                                 {team.name}
                             </h1>
 
                             {team.league && (
-                                <div className="flex items-center justify-center md:justify-start gap-3 mb-4">
+                                <div className="flex items-center justify-center md:justify-start gap-3 mb-4 opacity-90">
                                     {team.league.logo_url && (
                                         <img src={team.league.logo_url} alt={team.league.name} className="w-6 h-6 object-contain" />
                                     )}
-                                    <span className="text-lg text-gray-600 dark:text-gray-400">
+                                    <span className="text-lg">
                                         {team.league.name} • {team.league.country}
                                     </span>
                                 </div>
                             )}
 
-                            <div className="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
-                                <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400">
+                            <div className="flex flex-col sm:flex-row gap-4 justify-center md:justify-start opacity-90">
+                                <div className="flex items-center gap-2">
                                     <MapPin className="w-5 h-5" />
                                     <span>{team.stadium}</span>
                                 </div>
-                                <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400">
+                                <div className="flex items-center gap-2">
                                     <Users2 className="w-5 h-5" />
                                     <span>{team.total_players || 0} Players</span>
                                 </div>
@@ -111,7 +125,10 @@ export default function TeamDetailPage() {
 
                             {/* Statistics Button */}
                             <Link href={`/team/${teamId}/statistics`}>
-                                <button className="mt-4 px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl font-bold hover:shadow-lg transition-all hover:scale-105">
+                                <button
+                                    className="mt-4 px-6 py-3 rounded-xl font-bold transition-all hover:scale-105 bg-white/15 backdrop-blur-sm hover:bg-white/25"
+                                    style={{ color: teamColor.onPrimary }}
+                                >
                                     📊 View Team Statistics
                                 </button>
                             </Link>

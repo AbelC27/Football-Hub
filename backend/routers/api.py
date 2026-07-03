@@ -5,7 +5,7 @@ from typing import Any, Dict, List, Optional
 import re
 try:
     from backend.database import get_db
-    from backend.models import Match, League, Team, Prediction, Player, MatchEvent, MatchStatistics, ProviderIdMap
+    from backend.models import Match, League, Team, Prediction, Player, MatchEvent, MatchStatistics, MatchLineup, ProviderIdMap
     from backend.schemas import (
         Match as MatchSchema,
         MatchXGLiveResponse as MatchXGLiveResponseSchema,
@@ -19,7 +19,7 @@ try:
     from backend.services import fpl as fpl_client
 except ImportError:
     from database import get_db
-    from models import Match, League, Team, Prediction, Player, MatchEvent, MatchStatistics, ProviderIdMap
+    from models import Match, League, Team, Prediction, Player, MatchEvent, MatchStatistics, MatchLineup, ProviderIdMap
     from schemas import (
         Match as MatchSchema,
         MatchXGLiveResponse as MatchXGLiveResponseSchema,
@@ -1349,6 +1349,53 @@ def get_match_experience(match_id: int, db: Session = Depends(get_db)):
             }
         )
 
+    # Prefer official starting XI from stored api-sports lineups; fall back to
+    # the first 11 squad players when no lineup has been ingested.
+    home_starting_xi = home_squad[:11]
+    away_starting_xi = away_squad[:11]
+    lineup_source = "estimated_from_team_squads_and_substitution_events"
+    try:
+        lineup_rows = db.query(MatchLineup).filter(MatchLineup.match_id == match_id).all()
+        if lineup_rows:
+            home_by_id = {p["id"]: p for p in home_squad}
+            away_by_id = {p["id"]: p for p in away_squad}
+            home_by_name = {(p["name"] or "").lower(): p for p in home_squad}
+            away_by_name = {(p["name"] or "").lower(): p for p in away_squad}
+
+            def _lineup_player(row, by_id, by_name):
+                base = by_id.get(row.player_id) if row.player_id is not None else None
+                if base is None:
+                    base = by_name.get((row.player_name or "").lower())
+                if base is not None:
+                    return {
+                        "id": base["id"],
+                        "name": base["name"],
+                        "position": row.position or base.get("position"),
+                        "photo_url": base.get("photo_url"),
+                    }
+                return {
+                    "id": row.player_id or 0,
+                    "name": row.player_name,
+                    "position": row.position,
+                    "photo_url": None,
+                }
+
+            home_start = [r for r in lineup_rows if r.team_id == match.home_team_id and r.is_starter]
+            away_start = [r for r in lineup_rows if r.team_id == match.away_team_id and r.is_starter]
+            if home_start:
+                home_starting_xi = [_lineup_player(r, home_by_id, home_by_name) for r in home_start]
+            if away_start:
+                away_starting_xi = [_lineup_player(r, away_by_id, away_by_name) for r in away_start]
+            if home_start or away_start:
+                lineup_source = "official_apisports"
+    except Exception:
+        # match_lineups table may not exist yet (migration not run); keep the
+        # squad-based estimate.
+        try:
+            db.rollback()
+        except Exception:
+            pass
+
     return {
         "header": {
             "match_id": match.id,
@@ -1385,10 +1432,10 @@ def get_match_experience(match_id: int, db: Session = Depends(get_db)):
         "prediction": prediction_payload,
         "events": events,
         "lineups": {
-            "home_starting_xi": home_squad[:11],
-            "away_starting_xi": away_squad[:11],
+            "home_starting_xi": home_starting_xi,
+            "away_starting_xi": away_starting_xi,
             "substitutions": substitutions,
-            "source": "estimated_from_team_squads_and_substitution_events",
+            "source": lineup_source,
         },
         "form": {
             "home_last_five": home_last_five,
@@ -2497,6 +2544,80 @@ def get_player_details(player_id: int, db: Session = Depends(get_db)):
             "country": league.country
         } if league else None
     }
+
+@router.get("/players/{player_id}/season-trend")
+def get_player_season_trend(player_id: int, db: Session = Depends(get_db)):
+    """Cumulative goals & assists for a player across the season.
+
+    Built from MatchEvent rows joined to their finished matches in
+    chronological order so the frontend can draw a genuine performance
+    trend line. Returns an empty ``points`` list when no event data exists.
+    """
+    player = db.query(Player).filter(Player.id == player_id).first()
+    if not player:
+        raise HTTPException(status_code=404, detail="Player not found")
+
+    rows = (
+        db.query(MatchEvent, Match)
+        .join(Match, MatchEvent.match_id == Match.id)
+        .filter(
+            Match.status.in_(list(FINISHED_MATCH_STATUSES)),
+            or_(
+                MatchEvent.player_id == player_id,
+                MatchEvent.assist_player_id == player_id,
+            ),
+        )
+        .order_by(Match.start_time.asc(), MatchEvent.id.asc())
+        .all()
+    )
+
+    # Aggregate goals/assists per match, preserving chronological order.
+    per_match: dict = {}
+    order: list = []
+    for event, match in rows:
+        if match.id not in per_match:
+            per_match[match.id] = {
+                "match_id": match.id,
+                "start_time": match.start_time,
+                "goals": 0,
+                "assists": 0,
+            }
+            order.append(match.id)
+        bucket = per_match[match.id]
+        kind = _normalize_event_type(event.event_type)
+        if event.player_id == player_id and kind == "goal":
+            bucket["goals"] += 1
+        if event.assist_player_id == player_id:
+            bucket["assists"] += 1
+        elif event.player_id == player_id and kind == "assist":
+            bucket["assists"] += 1
+
+    points = []
+    cum_goals = 0
+    cum_assists = 0
+    for match_id in order:
+        b = per_match[match_id]
+        cum_goals += b["goals"]
+        cum_assists += b["assists"]
+        label = b["start_time"].strftime("%d %b") if b["start_time"] else f"Match {match_id}"
+        points.append({
+            "match_id": match_id,
+            "label": label,
+            "goals": b["goals"],
+            "assists": b["assists"],
+            "cumulative_goals": cum_goals,
+            "cumulative_assists": cum_assists,
+            "cumulative_involvements": cum_goals + cum_assists,
+        })
+
+    return {
+        "player_id": player_id,
+        "player_name": player.name,
+        "total_goals": cum_goals,
+        "total_assists": cum_assists,
+        "points": points,
+    }
+
 
 @router.get("/players/{player_id}/enhanced")
 def get_player_enhanced(player_id: int, db: Session = Depends(get_db)):

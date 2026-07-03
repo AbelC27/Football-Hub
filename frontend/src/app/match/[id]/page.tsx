@@ -15,6 +15,7 @@ import {
 } from '@/lib/api';
 import { useWebSocket } from '@/hooks/useWebSocket';
 import { MatchExperienceView } from '@/components/MatchExperienceView';
+import { celebrate } from '@/components/Confetti';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -92,6 +93,7 @@ export default function MatchDetailsPage() {
     const successToastShown = useRef(false);
     const lastErrorToast = useRef<string | null>(null);
     const lastPartialToastKey = useRef('');
+    const lastTotalGoals = useRef<number | null>(null);
 
     const matchId = useMemo(() => {
         const rawId = Array.isArray(params.id) ? params.id[0] : params.id;
@@ -107,7 +109,7 @@ export default function MatchDetailsPage() {
         staleTime: 20_000,
         refetchInterval: (currentQuery) => {
             const status = currentQuery.state.data?.header.status?.toUpperCase();
-            return status && ['LIVE', 'HT', 'ET', 'P'].includes(status) ? 15_000 : false;
+            return status != null && ['LIVE', 'HT', 'ET', 'P'].includes(status) ? 15_000 : false;
         },
     });
 
@@ -119,7 +121,7 @@ export default function MatchDetailsPage() {
         retry: false,
         refetchInterval: () => {
             const status = query.data?.header.status?.toUpperCase();
-            return status && ['LIVE', 'HT', 'ET', 'P', '1H', '2H'].includes(status) ? 12_000 : false;
+            return status != null && ['LIVE', 'HT', 'ET', 'P', '1H', '2H'].includes(status) ? 12_000 : false;
         },
     });
 
@@ -139,7 +141,7 @@ export default function MatchDetailsPage() {
         retry: false,
         refetchInterval: () => {
             const status = query.data?.header.status?.toUpperCase();
-            return status && ['LIVE', 'HT', 'ET', 'P', '1H', '2H'].includes(status) ? 12_000 : false;
+            return status != null && ['LIVE', 'HT', 'ET', 'P', '1H', '2H'].includes(status) ? 12_000 : false;
         },
     });
 
@@ -154,7 +156,7 @@ export default function MatchDetailsPage() {
         retry: false,
         refetchInterval: () => {
             const status = query.data?.header.status?.toUpperCase();
-            return status && ['LIVE', 'HT', 'ET', 'P', '1H', '2H'].includes(status) ? 30_000 : false;
+            return status != null && ['LIVE', 'HT', 'ET', 'P', '1H', '2H'].includes(status) ? 30_000 : false;
         },
     });
 
@@ -183,6 +185,27 @@ export default function MatchDetailsPage() {
 
         lastPartialToastKey.current = partialKey;
         toast.warning('Some match sections are temporarily unavailable.');
+    }, [query.data]);
+
+    // Celebrate goals: when the aggregate score increases (live), fire confetti.
+    useEffect(() => {
+        const score = query.data?.header.score;
+        if (!score) return;
+        const total = (score.home ?? 0) + (score.away ?? 0);
+        const status = query.data?.header.status?.toUpperCase();
+        const isLive = status ? ['LIVE', 'HT', 'ET', 'P', '1H', '2H'].includes(status) : false;
+
+        if (lastTotalGoals.current === null) {
+            // First load — record baseline without celebrating historical goals.
+            lastTotalGoals.current = total;
+            return;
+        }
+
+        if (total > lastTotalGoals.current && isLive) {
+            celebrate({ particleCount: 140 });
+            toast.success('GOAL! ⚽');
+        }
+        lastTotalGoals.current = total;
     }, [query.data]);
 
     useEffect(() => {

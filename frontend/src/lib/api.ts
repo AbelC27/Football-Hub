@@ -740,6 +740,30 @@ export async function getPlayerEnhanced(playerId: number): Promise<PlayerDetaile
   return res.json();
 }
 
+export interface PlayerSeasonTrendPoint {
+  match_id: number;
+  label: string;
+  goals: number;
+  assists: number;
+  cumulative_goals: number;
+  cumulative_assists: number;
+  cumulative_involvements: number;
+}
+
+export interface PlayerSeasonTrendResponse {
+  player_id: number;
+  player_name: string;
+  total_goals: number;
+  total_assists: number;
+  points: PlayerSeasonTrendPoint[];
+}
+
+export async function getPlayerSeasonTrend(playerId: number): Promise<PlayerSeasonTrendResponse> {
+  const res = await fetch(`${API_BASE_URL}/players/${playerId}/season-trend`);
+  if (!res.ok) throw new Error("Failed to fetch player season trend");
+  return res.json();
+}
+
 export async function getPlayers(
   teamId?: number,
   position?: string,

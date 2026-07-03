@@ -14,6 +14,9 @@ import { StandingsTable } from '@/components/StandingsTable';
 import { LeagueSelector } from '@/components/LeagueSelector';
 import { LoadingSpinner } from '@/components/LoadingSpinner';
 import { NewsSidebar } from '@/components/NewsSidebar';
+import { MatchOfTheDayHero } from '@/components/MatchOfTheDayHero';
+import { MyTeams } from '@/components/MyTeams';
+import { EmptyState } from '@/components/EmptyState';
 import { Calendar, Clock, Trophy, Activity, Sparkles, Loader2 } from 'lucide-react';
 
 type TabType = 'live' | 'upcoming' | 'finished' | 'standings';
@@ -351,6 +354,16 @@ export default function Home() {
     const activeState = activeMatchTab ? tabStates[activeMatchTab] : null;
     const activeMatches = activeState?.items ?? [];
 
+    // Featured "Match of the Day": prefer a live game, then upcoming, then finished.
+    const featuredMatch = useMemo(() => {
+        return (
+            tabStates.live.items[0] ??
+            tabStates.upcoming.items[0] ??
+            tabStates.finished.items[0] ??
+            null
+        );
+    }, [tabStates.live.items, tabStates.upcoming.items, tabStates.finished.items]);
+
     // Group matches by date for the section headers.
     const groupedMatches = useMemo(() => {
         return activeMatches.reduce((acc, match) => {
@@ -447,6 +460,8 @@ export default function Home() {
 
                 {selectedLeague && (
                     <>
+                        <MyTeams />
+                        {featuredMatch && <MatchOfTheDayHero match={featuredMatch} />}
                         <div className="mb-8">
                             <div className="flex flex-wrap gap-4 justify-center">
                                 <TabButton id="live" label="Live" icon={Activity} count={tabStates.live.total} />
@@ -515,23 +530,17 @@ export default function Home() {
                                                 )}
                                             </>
                                         ) : (
-                                            <div className="text-center py-32 bg-neutral-900/30 border border-neutral-800 rounded-3xl">
-                                                <div className="mb-6">
-                                                    <div className="w-24 h-24 bg-neutral-800 rounded-full mx-auto flex items-center justify-center">
-                                                        {activeTab === 'live' && <Activity className="w-12 h-12 text-neutral-600" />}
-                                                        {activeTab === 'upcoming' && <Calendar className="w-12 h-12 text-neutral-600" />}
-                                                        {activeTab === 'finished' && <Clock className="w-12 h-12 text-neutral-600" />}
-                                                    </div>
-                                                </div>
-                                                <h3 className="text-2xl font-bold text-neutral-300 mb-2">
-                                                    No {activeTab} matches
-                                                </h3>
-                                                <p className="text-neutral-500">
-                                                    {activeTab === 'live' && 'There are no live matches at the moment.'}
-                                                    {activeTab === 'upcoming' && 'No upcoming matches scheduled.'}
-                                                    {activeTab === 'finished' && 'No finished matches to display.'}
-                                                </p>
-                                            </div>
+                                            <EmptyState
+                                                icon={activeTab === 'live' ? Activity : activeTab === 'upcoming' ? Calendar : Clock}
+                                                title={`No ${activeTab} matches`}
+                                                description={
+                                                    activeTab === 'live'
+                                                        ? 'There are no live matches at the moment. Check the upcoming tab for the next kickoff.'
+                                                        : activeTab === 'upcoming'
+                                                            ? 'No upcoming matches scheduled for this league right now.'
+                                                            : 'No finished matches to display yet.'
+                                                }
+                                            />
                                         )}
                                     </div>
                                 )}

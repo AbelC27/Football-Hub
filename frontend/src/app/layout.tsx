@@ -22,6 +22,10 @@ import { NewsBar } from "@/components/NewsBar";
 import { Providers } from "@/components/Providers";
 import { AuthProvider } from "@/context/AuthContext";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { CommandPalette } from "@/components/CommandPalette";
+import { ConfettiCanvas } from "@/components/Confetti";
+import { LiveScoreTicker } from "@/components/LiveScoreTicker";
+import { PWARegister } from "@/components/PWARegister";
 
 export default function RootLayout({
   children,
@@ -39,7 +43,11 @@ export default function RootLayout({
             <AuthProvider>
               <Navbar />
               <NewsBar />
+              <LiveScoreTicker />
               {children}
+              <CommandPalette />
+              <ConfettiCanvas />
+              <PWARegister />
             </AuthProvider>
           </Providers>
         </ThemeProvider>

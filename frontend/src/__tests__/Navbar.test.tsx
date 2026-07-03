@@ -6,6 +6,7 @@ vi.mock('@/context/AuthContext', () => ({
 }));
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn() }),
+  usePathname: () => '/',
 }));
 
 describe('Navbar', () => {

@@ -23,6 +23,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { MatchXGPanel } from "@/components/MatchXGPanel";
+import { PredictionDrivers } from "@/components/PredictionDrivers";
+import { getTeamColor } from "@/lib/teamColors";
 
 interface MatchExperienceViewProps {
   data: MatchExperience;
@@ -363,6 +365,8 @@ export function MatchExperienceView({
   const away = data.teams.away;
   const score = data.header.score;
   const statusTone = getStatusTone(data.header.status);
+  const homeColor = getTeamColor(home.name);
+  const awayColor = getTeamColor(away.name);
 
   // Use the freshly-fetched events from the dedicated endpoint when present;
   // fall back to whatever was bundled in the match-experience payload.
@@ -377,7 +381,12 @@ export function MatchExperienceView({
         </Link>
 
         <Card className="overflow-hidden border-0 shadow-xl shadow-sky-500/10">
-          <div className="bg-gradient-to-r from-sky-600 via-cyan-500 to-teal-500 p-[1px]">
+          <div
+            className="p-[2px]"
+            style={{
+              background: `linear-gradient(110deg, ${homeColor.primary} 0%, ${homeColor.primary} 32%, var(--surface-3) 50%, ${awayColor.primary} 68%, ${awayColor.primary} 100%)`,
+            }}
+          >
             <div className="space-y-6 bg-white p-6 dark:bg-neutral-950 md:p-8">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge tone={statusTone}>{data.header.status}</Badge>
@@ -473,6 +482,14 @@ export function MatchExperienceView({
                           <p className="text-lg font-bold text-sky-600">{data.prediction.away_win_prob.toFixed(1)}%</p>
                         </div>
                       </div>
+                      <PredictionDrivers
+                        homeName={home.name}
+                        awayName={away.name}
+                        homeForm={data.form.home_last_five}
+                        awayForm={data.form.away_last_five}
+                        homeXg={xgPreMatch?.home.xg ?? null}
+                        awayXg={xgPreMatch?.away.xg ?? null}
+                      />
                     </div>
                   ) : (
                     <div className="rounded-lg border border-dashed border-neutral-300 p-5 text-sm text-neutral-500 dark:border-neutral-700 dark:text-neutral-400">
@@ -529,12 +546,6 @@ export function MatchExperienceView({
 
                 {nextEventPrediction ? (
                   <>
-                    <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <Badge>{nextEventPrediction.scope}</Badge>
-                      <Badge>{nextEventPrediction.model_version}</Badge>
-                      <Badge>{new Date(nextEventPrediction.generated_at_utc).toLocaleTimeString()}</Badge>
-                    </div>
-
                     <div className="grid gap-4 lg:grid-cols-2">
                       <NextEventTaskCard title="Next Goal" payload={nextEventPrediction.next_goal} />
                       <NextEventTaskCard title="Next Assist" payload={nextEventPrediction.next_assist} />

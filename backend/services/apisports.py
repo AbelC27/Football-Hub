@@ -249,7 +249,31 @@ def get_wc_fixtures_by_date(date_iso: str) -> List[Dict[str, Any]]:
     return payload.get("response", []) or []
 
 
+def get_wc_live_fixtures() -> List[Dict[str, Any]]:
+    """All currently in-play WC fixtures, with real status + elapsed minute.
+
+    One call returns every live WC game, so this is quota-cheap regardless of
+    how many matches are on. API calls: 1.
+    """
+    payload = _get("/fixtures", params={
+        "league": WC_APISPORTS_LEAGUE_ID,
+        "season": 2026,
+        "live": "all",
+    })
+    return payload.get("response", []) or []
+
+
 def get_fixture_statistics(fixture_id: int) -> List[Dict[str, Any]]:
     """Fetch team statistics for a fixture. API calls: 1."""
     payload = _get("/fixtures/statistics", params={"fixture": fixture_id})
+    return payload.get("response", []) or []
+
+
+def get_fixture_lineups(fixture_id: int) -> List[Dict[str, Any]]:
+    """Fetch starting XI + bench for a fixture (per team). API calls: 1.
+
+    Each entry: {team, formation, startXI: [{player:{id,name,number,pos,grid}}],
+    substitutes: [...], coach}.
+    """
+    payload = _get("/fixtures/lineups", params={"fixture": fixture_id})
     return payload.get("response", []) or []

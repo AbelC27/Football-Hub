@@ -112,7 +112,7 @@ DATABASE_URL=postgresql://user:password@localhost/football_analytics
 FOOTBALL_DATA_ORG_KEY=your_key_here
 API_FOOTBALL_KEY=your_key_here
 THESPORTSDB_KEY=3
-FOOTBALL_DATA_COMPETITIONS=PL,PD,BL1,SA,FL1
+FOOTBALL_DATA_COMPETITIONS=PL,PD,BL1,SA,FL1,WC
 ```
 
 Notes:
