@@ -52,7 +52,7 @@ export default function RegisterPage() {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-neutral-950 text-neutral-200 px-4">
+        <div className="min-h-screen flex items-center justify-center bg-background text-foreground px-4">
             <div className="max-w-md w-full space-y-8 bg-white dark:bg-gray-800 p-8 rounded-xl shadow-2xl">
                 <div>
                     <h2 className="text-center text-3xl font-bold text-gray-900 dark:text-white">

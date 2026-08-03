@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+/* Tailwind v4 defaults the `dark:` variant to the `prefers-color-scheme`
+   media query. next-themes toggles a `.dark` class on <html> instead, so we
+   must tell Tailwind to key the `dark:` variant off that class (falling back
+   to descendants of it) — otherwise every `dark:*` utility in the app ignores
+   the theme toggle and only reacts to the OS-level color scheme. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* ---------------------------------------------------------------------------
    TerraBall design tokens
    ---------------------------------------------------------------------------
@@ -38,7 +45,12 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  /* :not(.light) is required here: next-themes sets the <html> class to the
+     literal resolved theme name ("light" or "dark"), not just ".dark". Without
+     this exclusion, this OS-preference fallback would keep overriding the
+     tokens with dark values even after the user explicitly picks "Light"
+     while their OS/browser is set to a dark color scheme. */
+  :root:not(.light) {
     --background: #0a0d12;
     --foreground: #e7ecf3;
     --surface: #11151c;

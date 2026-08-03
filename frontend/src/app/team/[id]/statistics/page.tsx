@@ -78,7 +78,7 @@ export default function TeamStatisticsPage() {
 
     if (!teamId || teamId <= 0) {
         return (
-            <main className="min-h-screen bg-neutral-950 text-neutral-200 p-4 md:p-8">
+            <main className="min-h-screen bg-background text-foreground p-4 md:p-8">
                 <div className="mx-auto max-w-6xl">
                     <Alert variant="destructive">
                         <AlertTitle>Invalid team id</AlertTitle>
@@ -91,7 +91,7 @@ export default function TeamStatisticsPage() {
 
     if (statsQuery.isPending) {
         return (
-            <main className="min-h-screen bg-neutral-950 text-neutral-200 p-4 md:p-8">
+            <main className="min-h-screen bg-background text-foreground p-4 md:p-8">
                 <div className="max-w-6xl mx-auto">
                     <LoadingSpinner />
                 </div>
@@ -101,7 +101,7 @@ export default function TeamStatisticsPage() {
 
     if (statsQuery.isError) {
         return (
-            <main className="min-h-screen bg-neutral-950 text-neutral-200 p-4 md:p-8">
+            <main className="min-h-screen bg-background text-foreground p-4 md:p-8">
                 <div className="mx-auto max-w-6xl space-y-4">
                     <Alert variant="destructive">
                         <AlertTitle>Could not load team analysis</AlertTitle>
@@ -125,7 +125,7 @@ export default function TeamStatisticsPage() {
 
     if (!stats || !selectedWindow) {
         return (
-            <main className="min-h-screen bg-neutral-950 text-neutral-200 p-4 md:p-8">
+            <main className="min-h-screen bg-background text-foreground p-4 md:p-8">
                 <div className="mx-auto max-w-6xl">
                     <Alert>
                         <AlertTitle>Team analytics unavailable</AlertTitle>
@@ -137,7 +137,7 @@ export default function TeamStatisticsPage() {
     }
 
     return (
-        <main className="min-h-screen bg-neutral-950 text-neutral-200 p-4 md:p-8">
+        <main className="min-h-screen bg-background text-foreground p-4 md:p-8">
             <div className="max-w-6xl mx-auto">
                 <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
                     <Link href={`/team/${teamId}`}>

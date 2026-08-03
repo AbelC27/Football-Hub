@@ -50,15 +50,15 @@ export const CardSpotlight = ({
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
             className={cn(
-                "relative flex h-full w-full items-center justify-center overflow-hidden rounded-xl border border-neutral-800 bg-neutral-900 text-neutral-200",
+                "relative flex h-full w-full items-center justify-center overflow-hidden rounded-xl border border-border bg-surface text-foreground",
                 className
             )}
         >
             <div
-                className="pointer-events-none absolute -inset-px opacity-0 transition duration-300"
+                className="pointer-events-none absolute -inset-px opacity-0 transition duration-300 dark:mix-blend-normal mix-blend-multiply"
                 style={{
                     opacity,
-                    background: `radial-gradient(600px circle at ${position.x}px ${position.y}px, rgba(255,255,255,.1), transparent 40%)`,
+                    background: `radial-gradient(600px circle at ${position.x}px ${position.y}px, rgba(120,120,120,.15), transparent 40%)`,
                 }}
             />
             <div className="relative h-full w-full">{children}</div>

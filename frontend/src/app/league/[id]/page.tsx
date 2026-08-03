@@ -109,14 +109,14 @@ const FormIndicator = ({ form }: { form: string }) => (
 
 function GroupTable({ group }: { group: GroupData }) {
     return (
-        <Card className="bg-neutral-900 border-neutral-800">
+        <Card>
             <CardHeader className="py-3 px-4">
-                <CardTitle className="text-sm font-semibold text-neutral-200">{group.name}</CardTitle>
+                <CardTitle className="text-sm font-semibold text-foreground">{group.name}</CardTitle>
             </CardHeader>
             <CardContent className="px-2 pb-3">
                 <table className="w-full text-xs">
                     <thead>
-                        <tr className="text-neutral-500 border-b border-neutral-800">
+                        <tr className="text-muted border-b border-border">
                             <th className="text-left pl-2 py-1">#</th>
                             <th className="text-left py-1">Team</th>
                             <th className="text-center py-1">P</th>
@@ -130,8 +130,8 @@ function GroupTable({ group }: { group: GroupData }) {
                     </thead>
                     <tbody>
                         {group.table.map((row) => (
-                            <tr key={row.team_id} className={`border-b border-neutral-800/50 ${
-                                row.position <= 2 ? 'bg-green-900/10' : row.position === 3 ? 'bg-yellow-900/10' : ''
+                            <tr key={row.team_id} className={`border-b border-border/50 ${
+                                row.position <= 2 ? 'bg-green-500/10' : row.position === 3 ? 'bg-yellow-500/10' : ''
                             }`}>
                                 <td className="pl-2 py-1.5 font-medium">{row.position}</td>
                                 <td className="py-1.5">
@@ -163,16 +163,16 @@ function BracketMatchCard({ match }: { match: BracketMatch }) {
     const awayWin = isFinished && match.home_score !== null && match.away_score !== null && match.away_score > match.home_score;
 
     const TeamRow = ({ team, score, isWinner, dim }: { team: BracketTeam | null; score: number | null; isWinner: boolean; dim: boolean }) => (
-        <div className={`flex items-center justify-between px-2.5 py-1.5 ${isWinner ? 'bg-green-900/20' : ''}`}>
+        <div className={`flex items-center justify-between px-2.5 py-1.5 ${isWinner ? 'bg-green-500/10' : ''}`}>
             <div className="flex items-center gap-2 min-w-0">
                 {team?.logo
                     ? <img src={team.logo} alt="" className="w-4 h-4 flex-shrink-0 object-contain" />
-                    : <div className="w-4 h-4 flex-shrink-0 rounded-sm bg-neutral-800" />}
-                <span className={`text-[13px] truncate ${isWinner ? 'font-bold text-white' : dim ? 'text-neutral-500' : 'text-neutral-300'} ${!team ? 'text-neutral-600 italic' : ''}`}>
+                    : <div className="w-4 h-4 flex-shrink-0 rounded-sm bg-surface-2" />}
+                <span className={`text-[13px] truncate ${isWinner ? 'font-bold text-foreground' : dim ? 'text-muted' : 'text-foreground/80'} ${!team ? 'text-muted italic' : ''}`}>
                     {team?.name || 'TBD'}
                 </span>
             </div>
-            <span className={`text-[13px] font-mono ml-2 tabular-nums ${isWinner ? 'font-bold text-white' : 'text-neutral-400'}`}>
+            <span className={`text-[13px] font-mono ml-2 tabular-nums ${isWinner ? 'font-bold text-foreground' : 'text-muted'}`}>
                 {score !== null ? score : ''}
             </span>
         </div>
@@ -180,9 +180,9 @@ function BracketMatchCard({ match }: { match: BracketMatch }) {
 
     return (
         <Link href={match.id ? `/match/${match.id}` : '#'} className="block group">
-            <div className={`rounded-md bg-neutral-900 border border-neutral-800 overflow-hidden w-[210px] shadow-sm group-hover:border-blue-500/60 transition-colors ${isLive ? 'ring-1 ring-red-500/60' : ''}`}>
+            <div className={`rounded-md bg-surface border border-border overflow-hidden w-[210px] shadow-sm group-hover:border-blue-500/60 transition-colors ${isLive ? 'ring-1 ring-red-500/60' : ''}`}>
                 <TeamRow team={match.home_team} score={match.home_score} isWinner={homeWin} dim={awayWin} />
-                <div className="border-t border-neutral-800" />
+                <div className="border-t border-border" />
                 <TeamRow team={match.away_team} score={match.away_score} isWinner={awayWin} dim={homeWin} />
             </div>
             <div className="mt-1 px-1 flex items-center justify-between">
@@ -191,7 +191,7 @@ function BracketMatchCard({ match }: { match: BracketMatch }) {
                 ) : isFinished && match.status !== 'FT' ? (
                     <span className="text-[10px] text-amber-500">{match.status === 'AET' ? 'a.e.t.' : 'pens'}</span>
                 ) : match.start_time && !isFinished ? (
-                    <span className="text-[10px] text-neutral-600">
+                    <span className="text-[10px] text-muted">
                         {new Date(match.start_time).toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                     </span>
                 ) : <span />}
@@ -208,7 +208,7 @@ function BracketCell({
     return (
         <div className="flex-1 flex items-center min-h-[64px]">
             {/* Incoming line from previous round */}
-            {hasPrev && <div className="w-5 border-t border-neutral-700 flex-shrink-0" />}
+            {hasPrev && <div className="w-5 border-t border-border flex-shrink-0" />}
 
             <BracketMatchCard match={match} />
 
@@ -216,10 +216,10 @@ function BracketCell({
             {hasNext && (
                 <div className="w-5 self-stretch relative flex-shrink-0">
                     {/* horizontal stub out of the card, at vertical center */}
-                    <div className="absolute top-1/2 left-0 right-0 border-t border-neutral-700" />
+                    <div className="absolute top-1/2 left-0 right-0 border-t border-border" />
                     {/* vertical line: top match goes down, bottom match goes up, meeting at the column edge */}
                     <div
-                        className={`absolute right-0 border-r border-neutral-700 ${isTop ? 'top-1/2 bottom-0' : 'top-0 bottom-1/2'}`}
+                        className={`absolute right-0 border-r border-border ${isTop ? 'top-1/2 bottom-0' : 'top-0 bottom-1/2'}`}
                     />
                 </div>
             )}
@@ -245,7 +245,7 @@ function KnockoutBracket({ bracket }: { bracket: BracketData }) {
                         const isFinalRound = round.stage === 'FINAL';
                         return (
                             <div key={round.stage} className="flex flex-col">
-                                <h3 className={`text-[11px] font-bold uppercase tracking-wider text-center mb-3 ${isFinalRound ? 'text-amber-400' : 'text-neutral-500'}`}>
+                                <h3 className={`text-[11px] font-bold uppercase tracking-wider text-center mb-3 ${isFinalRound ? 'text-amber-400' : 'text-muted'}`}>
                                     {isFinalRound && '🏆 '}{round.name}
                                 </h3>
                                 <div className="flex flex-col flex-1 justify-around">
@@ -267,8 +267,8 @@ function KnockoutBracket({ bracket }: { bracket: BracketData }) {
 
             {/* Third-place playoff */}
             {thirdPlace && thirdPlace.matches.length > 0 && (
-                <div className="border-t border-neutral-800 pt-6">
-                    <h3 className="text-[11px] font-bold uppercase tracking-wider text-neutral-500 mb-3">
+                <div className="border-t border-border pt-6">
+                    <h3 className="text-[11px] font-bold uppercase tracking-wider text-muted mb-3">
                         🥉 {thirdPlace.name}
                     </h3>
                     <div className="flex">
@@ -289,7 +289,7 @@ function TopScorers({ scorers }: { scorers: Scorer[] }) {
         <div className="space-y-6">
             {/* Golden Boot leader highlight */}
             {scorers[0] && (
-                <Card className="bg-gradient-to-br from-amber-900/30 to-neutral-900 border-amber-700/50">
+                <Card className="bg-gradient-to-br from-amber-500/10 to-surface border-amber-500/30">
                     <CardContent className="p-6">
                         <div className="flex items-center gap-4">
                             <div className="w-16 h-16 rounded-full bg-gradient-to-br from-amber-500 to-yellow-600 flex items-center justify-center text-2xl shadow-lg shadow-amber-500/20">
@@ -297,17 +297,17 @@ function TopScorers({ scorers }: { scorers: Scorer[] }) {
                             </div>
                             <div className="flex-1">
                                 <div className="text-xs text-amber-400 font-semibold uppercase tracking-wider mb-1">Golden Boot Leader</div>
-                                <div className="text-xl font-bold text-white">{scorers[0].player_name}</div>
+                                <div className="text-xl font-bold text-foreground">{scorers[0].player_name}</div>
                                 <div className="flex items-center gap-2 mt-1">
                                     {scorers[0].team_logo && <img src={scorers[0].team_logo} alt="" className="w-4 h-4" />}
-                                    <span className="text-sm text-neutral-400">{scorers[0].team_name}</span>
+                                    <span className="text-sm text-muted">{scorers[0].team_name}</span>
                                 </div>
                             </div>
                             <div className="text-right">
                                 <div className="text-3xl font-black text-amber-400">{scorers[0].goals}</div>
-                                <div className="text-xs text-neutral-500">goals</div>
+                                <div className="text-xs text-muted">goals</div>
                                 {scorers[0].assists > 0 && (
-                                    <div className="text-sm text-neutral-400 mt-1">{scorers[0].assists} assists</div>
+                                    <div className="text-sm text-muted mt-1">{scorers[0].assists} assists</div>
                                 )}
                             </div>
                         </div>
@@ -316,7 +316,7 @@ function TopScorers({ scorers }: { scorers: Scorer[] }) {
             )}
 
             {/* Full scorers table */}
-            <Card className="bg-neutral-900 border-neutral-800">
+            <Card>
                 <CardHeader className="pb-2">
                     <CardTitle className="text-lg flex items-center gap-2">
                         <Target className="w-5 h-5 text-amber-400" /> Tournament Scorers
@@ -325,7 +325,7 @@ function TopScorers({ scorers }: { scorers: Scorer[] }) {
                 <CardContent>
                     <table className="w-full">
                         <thead>
-                            <tr className="text-neutral-500 border-b border-neutral-800 text-sm">
+                            <tr className="text-muted border-b border-border text-sm">
                                 <th className="text-left pl-3 py-2 w-8">#</th>
                                 <th className="text-left py-2">Player</th>
                                 <th className="text-left py-2">Team</th>
@@ -336,29 +336,29 @@ function TopScorers({ scorers }: { scorers: Scorer[] }) {
                         </thead>
                         <tbody>
                             {scorers.map((s, idx) => (
-                                <tr key={s.player_id || idx} className={`border-b border-neutral-800/50 hover:bg-neutral-800/50 transition-colors ${idx < 3 ? 'bg-amber-900/5' : ''}`}>
+                                <tr key={s.player_id || idx} className={`border-b border-border/50 hover:bg-surface-2/50 transition-colors ${idx < 3 ? 'bg-amber-500/5' : ''}`}>
                                     <td className="pl-3 py-3">
-                                        <span className={`text-sm font-bold ${idx === 0 ? 'text-amber-400' : idx === 1 ? 'text-neutral-300' : idx === 2 ? 'text-orange-400' : 'text-neutral-500'}`}>
+                                        <span className={`text-sm font-bold ${idx === 0 ? 'text-amber-400' : idx === 1 ? 'text-foreground/80' : idx === 2 ? 'text-orange-400' : 'text-muted'}`}>
                                             {idx + 1}
                                         </span>
                                     </td>
                                     <td className="py-3">
-                                        <span className="text-sm font-semibold text-neutral-200">{s.player_name}</span>
+                                        <span className="text-sm font-semibold text-foreground">{s.player_name}</span>
                                     </td>
                                     <td className="py-3">
                                         <div className="flex items-center gap-2">
                                             {s.team_logo && <img src={s.team_logo} alt="" className="w-5 h-5 object-contain" />}
-                                            <span className="text-sm text-neutral-400">{s.team_name}</span>
+                                            <span className="text-sm text-muted">{s.team_name}</span>
                                         </div>
                                     </td>
                                     <td className="text-center py-3">
-                                        <span className="text-sm font-bold text-white bg-green-900/40 px-2 py-0.5 rounded">{s.goals}</span>
+                                        <span className="text-sm font-bold text-white bg-green-600 px-2 py-0.5 rounded">{s.goals}</span>
                                     </td>
                                     <td className="text-center py-3">
-                                        <span className="text-sm text-neutral-300">{s.assists || 0}</span>
+                                        <span className="text-sm text-foreground/80">{s.assists || 0}</span>
                                     </td>
                                     <td className="text-center py-3">
-                                        <span className="text-sm text-neutral-500">{s.penalties || 0}</span>
+                                        <span className="text-sm text-muted">{s.penalties || 0}</span>
                                     </td>
                                 </tr>
                             ))}
@@ -464,13 +464,13 @@ export default function LeaguePage() {
             .finally(() => setLoading(false));
     }, [leagueId]);
 
-    if (loading) return <div className="p-8 text-center text-neutral-400">Loading...</div>;
+    if (loading) return <div className="p-8 text-center text-muted">Loading...</div>;
 
     // Regular league — flat standings
     if (!isTournament) {
         const flatStandings = Array.isArray(standings) ? standings : [];
         return (
-            <main className="min-h-screen p-4 md:p-8 bg-neutral-950 text-neutral-200">
+            <main className="min-h-screen p-4 md:p-8 bg-background text-foreground">
                 <div className="max-w-6xl mx-auto">
                     <Link href="/" className="inline-flex items-center text-blue-600 hover:underline mb-6">
                         <ArrowLeft className="w-4 h-4 mr-2" /> Back to Matches
@@ -485,7 +485,7 @@ export default function LeaguePage() {
 
     // Tournament mode
     return (
-        <main className="min-h-screen p-4 md:p-8 bg-neutral-950 text-neutral-200">
+        <main className="min-h-screen p-4 md:p-8 bg-background text-foreground">
             <div className="max-w-7xl mx-auto">
                 <Link href="/" className="inline-flex items-center text-blue-600 hover:underline mb-4">
                     <ArrowLeft className="w-4 h-4 mr-2" /> Back to Matches
@@ -497,15 +497,15 @@ export default function LeaguePage() {
                 </div>
 
                 {/* Tabs */}
-                <div className="flex gap-1 mb-6 bg-neutral-900 rounded-lg p-1 w-fit">
+                <div className="flex gap-1 mb-6 bg-surface-2 rounded-lg p-1 w-fit">
                     {(['groups', 'bracket', 'scorers'] as const).map((tab) => (
                         <button
                             key={tab}
                             onClick={() => setActiveTab(tab)}
                             className={`px-4 py-2 text-sm rounded-md transition-colors ${
                                 activeTab === tab
-                                    ? 'bg-neutral-700 text-white font-medium'
-                                    : 'text-neutral-400 hover:text-neutral-200'
+                                    ? 'bg-foreground text-background font-medium'
+                                    : 'text-muted hover:text-foreground'
                             }`}
                         >
                             {tab === 'groups' ? 'Groups' : tab === 'bracket' ? 'Bracket' : 'Top Scorers'}
@@ -528,7 +528,7 @@ export default function LeaguePage() {
                 {/* Bracket tab */}
                 {activeTab === 'bracket' && bracket && (
                     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-                        <Card className="bg-neutral-900 border-neutral-800">
+                        <Card>
                             <CardHeader>
                                 <CardTitle className="text-lg">Knockout Stage</CardTitle>
                             </CardHeader>

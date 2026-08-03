@@ -178,7 +178,7 @@ export default function ProfilePage() {
     };
 
     if (authLoading) {
-        return <div className="flex justify-center items-center min-h-screen bg-neutral-950 text-neutral-200">Loading...</div>;
+        return <div className="flex justify-center items-center min-h-screen bg-background text-foreground">Loading...</div>;
     }
 
     if (!isAuthenticated) {
@@ -186,23 +186,23 @@ export default function ProfilePage() {
     }
 
     return (
-        <main className="min-h-screen bg-neutral-950 text-neutral-200 p-4 md:p-8">
+        <main className="min-h-screen bg-background text-foreground p-4 md:p-8">
             <div className="container mx-auto px-4 py-8 max-w-4xl">
-                <h1 className="text-3xl font-bold mb-8 text-white">My Profile</h1>
+                <h1 className="text-3xl font-bold mb-8 text-foreground">My Profile</h1>
 
-                <div className="bg-gray-800 rounded-lg shadow-md p-6 mb-6">
-                    <h2 className="text-xl font-semibold mb-4 text-white">Account Information</h2>
-                    <div className="space-y-2 text-gray-300">
+                <div className="bg-surface border border-border rounded-lg shadow-md p-6 mb-6">
+                    <h2 className="text-xl font-semibold mb-4 text-foreground">Account Information</h2>
+                    <div className="space-y-2 text-muted">
                         <p><span className="font-medium">Username:</span> {user?.username}</p>
                         <p><span className="font-medium">Email:</span> {user?.email}</p>
                     </div>
                 </div>
 
-                <div className="bg-gray-800 rounded-lg shadow-md p-6">
-                    <h2 className="text-xl font-semibold mb-4 text-white">Favorites</h2>
+                <div className="bg-surface border border-border rounded-lg shadow-md p-6">
+                    <h2 className="text-xl font-semibold mb-4 text-foreground">Favorites</h2>
 
                     {message && (
-                        <div className={`mb-4 p-3 rounded ${message.includes('success') ? 'bg-green-900/50 text-green-300' : 'bg-red-900/50 text-red-300'}`}>
+                        <div className={`mb-4 p-3 rounded ${message.includes('success') ? 'bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300' : 'bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300'}`}>
                             {message}
                         </div>
                     )}
@@ -210,23 +210,23 @@ export default function ProfilePage() {
                     <div className="space-y-6">
                         {/* Team Search */}
                         <div ref={teamRef} className="relative">
-                            <label className="block text-sm font-medium text-gray-300 mb-2">
+                            <label className="block text-sm font-medium text-muted mb-2">
                                 Favorite Team
                             </label>
                             {selectedTeam ? (
-                                <div className="flex items-center gap-3 p-3 bg-gray-700 rounded-md">
+                                <div className="flex items-center gap-3 p-3 bg-surface-2 rounded-md">
                                     {selectedTeam.logo_url && (
                                         <img src={selectedTeam.logo_url} alt="" className="w-8 h-8 object-contain" />
                                     )}
                                     <div className="flex-1">
-                                        <div className="font-medium text-white">{selectedTeam.name}</div>
+                                        <div className="font-medium text-foreground">{selectedTeam.name}</div>
                                         {selectedTeam.league && (
-                                            <div className="text-xs text-gray-400">{selectedTeam.league.name}</div>
+                                            <div className="text-xs text-muted">{selectedTeam.league.name}</div>
                                         )}
                                     </div>
                                     <button
                                         onClick={() => { setSelectedTeam(null); setTeamQuery(''); }}
-                                        className="text-gray-400 hover:text-white text-sm"
+                                        className="text-muted hover:text-foreground text-sm"
                                     >
                                         ✕
                                     </button>
@@ -238,11 +238,11 @@ export default function ProfilePage() {
                                     onChange={(e) => { setTeamQuery(e.target.value); setShowTeamDropdown(true); }}
                                     onFocus={() => setShowTeamDropdown(true)}
                                     placeholder="Search for a team..."
-                                    className="w-full px-3 py-2 border border-gray-600 rounded-md bg-gray-700 text-white placeholder-gray-400 focus:ring-blue-500 focus:border-blue-500"
+                                    className="w-full px-3 py-2 border border-border rounded-md bg-surface-2 text-foreground placeholder-muted focus:ring-blue-500 focus:border-blue-500"
                                 />
                             )}
                             {showTeamDropdown && teamResults.length > 0 && !selectedTeam && (
-                                <ul className="absolute z-10 mt-1 w-full bg-gray-700 border border-gray-600 rounded-md shadow-lg max-h-60 overflow-y-auto">
+                                <ul className="absolute z-10 mt-1 w-full bg-surface-2 border border-border rounded-md shadow-lg max-h-60 overflow-y-auto">
                                     {teamResults.map(team => (
                                         <li
                                             key={team.id}
@@ -254,15 +254,15 @@ export default function ProfilePage() {
                                                 setTeamQuery('');
                                                 setShowTeamDropdown(false);
                                             }}
-                                            className="flex items-center gap-3 px-3 py-2 cursor-pointer hover:bg-gray-600"
+                                            className="flex items-center gap-3 px-3 py-2 cursor-pointer hover:bg-surface-3"
                                         >
                                             {team.logo_url && (
                                                 <img src={team.logo_url} alt="" className="w-6 h-6 object-contain" />
                                             )}
                                             <div>
-                                                <div className="text-sm text-white">{team.name}</div>
+                                                <div className="text-sm text-foreground">{team.name}</div>
                                                 {team.league && (
-                                                    <div className="text-xs text-gray-400">{team.league.name}</div>
+                                                    <div className="text-xs text-muted">{team.league.name}</div>
                                                 )}
                                             </div>
                                         </li>
@@ -273,21 +273,21 @@ export default function ProfilePage() {
 
                         {/* Player Search */}
                         <div ref={playerRef} className="relative">
-                            <label className="block text-sm font-medium text-gray-300 mb-2">
+                            <label className="block text-sm font-medium text-muted mb-2">
                                 Favorite Player
                             </label>
                             {selectedPlayer ? (
-                                <div className="flex items-center gap-3 p-3 bg-gray-700 rounded-md">
+                                <div className="flex items-center gap-3 p-3 bg-surface-2 rounded-md">
                                     <div className="flex-1">
-                                        <div className="font-medium text-white">{selectedPlayer.name}</div>
-                                        <div className="text-xs text-gray-400">
+                                        <div className="font-medium text-foreground">{selectedPlayer.name}</div>
+                                        <div className="text-xs text-muted">
                                             {selectedPlayer.position}
                                             {selectedPlayer.team && ` · ${selectedPlayer.team.name}`}
                                         </div>
                                     </div>
                                     <button
                                         onClick={() => { setSelectedPlayer(null); setPlayerQuery(''); }}
-                                        className="text-gray-400 hover:text-white text-sm"
+                                        className="text-muted hover:text-foreground text-sm"
                                     >
                                         ✕
                                     </button>
@@ -299,11 +299,11 @@ export default function ProfilePage() {
                                     onChange={(e) => { setPlayerQuery(e.target.value); setShowPlayerDropdown(true); }}
                                     onFocus={() => setShowPlayerDropdown(true)}
                                     placeholder="Search for a player..."
-                                    className="w-full px-3 py-2 border border-gray-600 rounded-md bg-gray-700 text-white placeholder-gray-400 focus:ring-blue-500 focus:border-blue-500"
+                                    className="w-full px-3 py-2 border border-border rounded-md bg-surface-2 text-foreground placeholder-muted focus:ring-blue-500 focus:border-blue-500"
                                 />
                             )}
                             {showPlayerDropdown && playerResults.length > 0 && !selectedPlayer && (
-                                <ul className="absolute z-10 mt-1 w-full bg-gray-700 border border-gray-600 rounded-md shadow-lg max-h-60 overflow-y-auto">
+                                <ul className="absolute z-10 mt-1 w-full bg-surface-2 border border-border rounded-md shadow-lg max-h-60 overflow-y-auto">
                                     {playerResults.map(player => (
                                         <li
                                             key={player.id}
@@ -315,11 +315,11 @@ export default function ProfilePage() {
                                                 setPlayerQuery('');
                                                 setShowPlayerDropdown(false);
                                             }}
-                                            className="flex items-center gap-3 px-3 py-2 cursor-pointer hover:bg-gray-600"
+                                            className="flex items-center gap-3 px-3 py-2 cursor-pointer hover:bg-surface-3"
                                         >
                                             <div>
-                                                <div className="text-sm text-white">{player.name}</div>
-                                                <div className="text-xs text-gray-400">
+                                                <div className="text-sm text-foreground">{player.name}</div>
+                                                <div className="text-xs text-muted">
                                                     {player.position}
                                                     {player.team && ` · ${player.team.name}`}
                                                 </div>

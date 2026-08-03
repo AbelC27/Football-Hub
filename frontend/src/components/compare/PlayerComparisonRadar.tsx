@@ -1,12 +1,30 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import { useSyncExternalStore } from 'react';
+import { useTheme } from 'next-themes';
 import { ComparedPlayer } from '@/lib/api';
 
 const ResponsiveRadar = dynamic(
   () => import('@nivo/radar').then((mod) => mod.ResponsiveRadar),
   { ssr: false }
 );
+
+const emptySubscribe = () => () => {};
+
+/**
+ * True only once the component has mounted on the client. Implemented with
+ * `useSyncExternalStore` (server snapshot `false`, client snapshot `true`)
+ * instead of `useEffect(() => setMounted(true), [])`, which avoids the extra
+ * cascading render caused by calling setState synchronously inside an effect.
+ */
+function useMounted(): boolean {
+  return useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+}
 
 interface PlayerComparisonRadarProps {
   player1: ComparedPlayer;
@@ -86,6 +104,13 @@ function toSeriesName(name: string | undefined, fallback: string): string {
 }
 
 export function PlayerComparisonRadar({ player1, player2 }: PlayerComparisonRadarProps) {
+  const { resolvedTheme } = useTheme();
+  const mounted = useMounted();
+
+  // Default to the dark palette until mounted (matches the app's default
+  // theme) to avoid a flash of mismatched colors during hydration.
+  const isDark = !mounted || resolvedTheme !== 'light';
+
   const leftSeries = toSeriesName(player1.name, 'Player 1');
   const rightSeriesBase = toSeriesName(player2.name, 'Player 2');
   const rightSeries = rightSeriesBase === leftSeries ? `${rightSeriesBase} (2)` : rightSeriesBase;
@@ -95,6 +120,13 @@ export function PlayerComparisonRadar({ player1, player2 }: PlayerComparisonRada
     [leftSeries]: toScaledPercent(metric.getter(player1), metric.max),
     [rightSeries]: toScaledPercent(metric.getter(player2), metric.max),
   }));
+
+  const textColor = isDark ? '#cbd5e1' : '#334155';
+  const gridColor = isDark ? '#334155' : '#cbd5e1';
+  const dotTextColor = isDark ? '#e2e8f0' : '#1e293b';
+  const tooltipBg = isDark ? '#0f172a' : '#ffffff';
+  const tooltipColor = isDark ? '#e2e8f0' : '#1e293b';
+  const tooltipBorder = isDark ? '#334155' : '#cbd5e1';
 
   return (
     <div className="h-[360px] w-full">
@@ -113,7 +145,7 @@ export function PlayerComparisonRadar({ player1, player2 }: PlayerComparisonRada
         dotBorderWidth={2}
         dotBorderColor={{ from: 'color' }}
         colors={['#14b8a6', '#f59e0b']}
-        blendMode="multiply"
+        blendMode={isDark ? 'multiply' : 'normal'}
         motionConfig="gentle"
         legends={[
           {
@@ -123,7 +155,7 @@ export function PlayerComparisonRadar({ player1, player2 }: PlayerComparisonRada
             translateY: -28,
             itemWidth: 100,
             itemHeight: 18,
-            itemTextColor: '#cbd5e1',
+            itemTextColor: textColor,
             symbolSize: 12,
             symbolShape: 'circle',
           },
@@ -131,28 +163,28 @@ export function PlayerComparisonRadar({ player1, player2 }: PlayerComparisonRada
         theme={{
           background: 'transparent',
           text: {
-            fill: '#cbd5e1',
+            fill: textColor,
             fontSize: 12,
           },
           grid: {
             line: {
-              stroke: '#334155',
+              stroke: gridColor,
               strokeWidth: 1,
             },
           },
           dots: {
             text: {
-              fill: '#e2e8f0',
+              fill: dotTextColor,
               fontSize: 11,
               fontWeight: 600,
             },
           },
           tooltip: {
             container: {
-              background: '#0f172a',
-              color: '#e2e8f0',
+              background: tooltipBg,
+              color: tooltipColor,
               borderRadius: 10,
-              border: '1px solid #334155',
+              border: `1px solid ${tooltipBorder}`,
               fontSize: 12,
             },
           },

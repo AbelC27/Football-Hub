@@ -550,7 +550,7 @@ export default function FantasyPage() {
 
   if (authLoading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-neutral-950 text-neutral-200">
+      <main className="flex min-h-screen items-center justify-center bg-background text-foreground">
         Loading fantasy hub...
       </main>
     );
@@ -579,7 +579,7 @@ export default function FantasyPage() {
   }));
 
   return (
-    <main className="min-h-screen bg-neutral-950 text-neutral-200 px-4 py-6 md:px-8 md:py-10">
+    <main className="min-h-screen bg-background text-foreground px-4 py-6 md:px-8 md:py-10">
       <div className="mx-auto max-w-7xl space-y-6">
         <header className="rounded-2xl border border-sky-100/70 bg-white/85 p-6 shadow-lg shadow-sky-100/40 backdrop-blur dark:border-sky-900/30 dark:bg-neutral-900/70 dark:shadow-none">
           <h1 className="text-3xl font-black tracking-tight text-neutral-900 dark:text-neutral-100 md:text-4xl">

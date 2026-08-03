@@ -15,9 +15,9 @@ import { ArrowLeft, Info } from 'lucide-react';
 import Link from 'next/link';
 
 const FORM_BADGE_CLASSES: Record<string, string> = {
-    W: 'bg-emerald-500/20 border-emerald-400/40 text-emerald-200',
-    D: 'bg-amber-500/20 border-amber-400/40 text-amber-200',
-    L: 'bg-rose-500/20 border-rose-400/40 text-rose-200',
+    W: 'bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-200',
+    D: 'bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-200',
+    L: 'bg-rose-500/15 border-rose-500/40 text-rose-700 dark:text-rose-200',
 };
 
 function parseParamToNumber(param: string | string[] | undefined): number {
@@ -80,11 +80,11 @@ function PlayerComparisonCard({
 
     return (
         <section
-            className={`relative overflow-hidden rounded-3xl border bg-slate-900/70 backdrop-blur-sm ${cardTone} ${
+            className={`relative overflow-hidden rounded-3xl border bg-surface/80 backdrop-blur-sm ${cardTone} ${
                 isWinner ? 'ring-2 ring-emerald-400/50' : ''
             }`}
         >
-            <div className="absolute inset-0 bg-[radial-gradient(130%_80%_at_80%_0%,rgba(15,23,42,0.2),rgba(15,23,42,0.92))]" />
+            <div className="absolute inset-0 bg-[radial-gradient(130%_80%_at_80%_0%,color-mix(in_srgb,var(--foreground)_8%,transparent),color-mix(in_srgb,var(--surface)_92%,transparent))]" />
             <div className="relative p-6">
                 <div className="flex items-start justify-between gap-4">
                     <div className="flex items-center gap-4 min-w-0">
@@ -92,16 +92,16 @@ function PlayerComparisonCard({
                             <img
                                 src={player.photo_url}
                                 alt={player.name}
-                                className="h-20 w-20 rounded-2xl object-cover border border-slate-700"
+                                className="h-20 w-20 rounded-2xl object-cover border border-border"
                             />
                         ) : (
-                            <div className="h-20 w-20 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center text-2xl font-black text-slate-300">
+                            <div className="h-20 w-20 rounded-2xl bg-surface-2 border border-border flex items-center justify-center text-2xl font-black text-muted">
                                 {initials || 'NA'}
                             </div>
                         )}
 
                         <div className="min-w-0">
-                            <p className="text-2xl font-black text-white truncate">{player.name}</p>
+                            <p className="text-2xl font-black text-foreground truncate">{player.name}</p>
                             <div className="mt-2 flex items-center gap-2 min-w-0">
                                 {player.team?.logo_url ? (
                                     <img
@@ -110,7 +110,7 @@ function PlayerComparisonCard({
                                         className="h-5 w-5 object-contain"
                                     />
                                 ) : null}
-                                <p className="text-sm text-slate-300 truncate">
+                                <p className="text-sm text-muted truncate">
                                     {[player.team?.name, player.league?.name].filter(Boolean).join(' • ') || 'Unknown team'}
                                 </p>
                             </div>
@@ -118,49 +118,49 @@ function PlayerComparisonCard({
                     </div>
 
                     <div className="text-right">
-                        <p className="text-[11px] uppercase tracking-[0.2em] text-slate-400">Overall Rating</p>
-                        <p className={`text-4xl font-black ${isWinner ? 'text-emerald-300' : 'text-white'}`}>
+                        <p className="text-[11px] uppercase tracking-[0.2em] text-muted">Overall Rating</p>
+                        <p className={`text-4xl font-black ${isWinner ? 'text-emerald-300' : 'text-foreground'}`}>
                             {stats.overall_rating ?? '—'}
                         </p>
-                        <p className="mt-3 text-[11px] uppercase tracking-[0.2em] text-slate-400">Overall Score</p>
-                        <p className="text-2xl font-bold text-slate-200">
+                        <p className="mt-3 text-[11px] uppercase tracking-[0.2em] text-muted">Overall Score</p>
+                        <p className="text-2xl font-bold text-foreground">
                             {formatNumber(score, 1)}
                         </p>
                     </div>
                 </div>
 
                 <div className="mt-5 flex flex-wrap gap-2">
-                    <span className="px-3 py-1 rounded-full bg-slate-800 text-slate-100 text-xs border border-slate-700">
+                    <span className="px-3 py-1 rounded-full bg-surface-2 text-foreground text-xs border border-border">
                         Position: {player.position || 'N/A'}
                     </span>
-                    <span className="px-3 py-1 rounded-full bg-slate-800 text-slate-100 text-xs border border-slate-700">
+                    <span className="px-3 py-1 rounded-full bg-surface-2 text-foreground text-xs border border-border">
                         Nationality: {player.nationality || 'N/A'}
                     </span>
-                    <span className="px-3 py-1 rounded-full bg-slate-800 text-slate-100 text-xs border border-slate-700">
+                    <span className="px-3 py-1 rounded-full bg-surface-2 text-foreground text-xs border border-border">
                         Age: {player.age ?? 'N/A'}
                     </span>
                 </div>
 
                 <div className="mt-6">
-                    <p className="text-[11px] uppercase tracking-[0.2em] text-slate-400">Season Stats</p>
+                    <p className="text-[11px] uppercase tracking-[0.2em] text-muted">Season Stats</p>
                     <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-3">
                         {seasonStats.map((item) => (
-                            <div key={item.label} className="rounded-xl border border-slate-800 bg-slate-900/80 p-3">
-                                <p className="text-[11px] uppercase tracking-[0.16em] text-slate-500">{item.label}</p>
-                                <p className="mt-1 text-xl font-bold text-slate-100">{item.value}</p>
+                            <div key={item.label} className="rounded-xl border border-border bg-surface-2/60 p-3">
+                                <p className="text-[11px] uppercase tracking-[0.16em] text-muted">{item.label}</p>
+                                <p className="mt-1 text-xl font-bold text-foreground">{item.value}</p>
                             </div>
                         ))}
                     </div>
                 </div>
 
                 <div className="mt-6">
-                    <p className="text-[11px] uppercase tracking-[0.2em] text-slate-400">Recent Form (Last 5)</p>
+                    <p className="text-[11px] uppercase tracking-[0.2em] text-muted">Recent Form (Last 5)</p>
                     {recentForm.length > 0 ? (
                         <div className="mt-3 flex flex-wrap gap-2">
                             {recentForm.map((match, index) => {
                                 const result = match.result || '-';
                                 const badgeClass =
-                                    FORM_BADGE_CLASSES[result] || 'bg-slate-700/40 border-slate-600/50 text-slate-200';
+                                    FORM_BADGE_CLASSES[result] || 'bg-surface-2/60 border-border text-foreground/80';
 
                                 return (
                                     <div
@@ -174,7 +174,7 @@ function PlayerComparisonCard({
                             })}
                         </div>
                     ) : (
-                        <p className="mt-2 text-sm text-slate-400">No supported recent-form data available.</p>
+                        <p className="mt-2 text-sm text-muted">No supported recent-form data available.</p>
                     )}
                 </div>
             </div>
@@ -221,7 +221,7 @@ export default function PlayerComparePage() {
 
     if (isLoading) {
         return (
-            <main className="min-h-screen bg-neutral-950 text-neutral-200 p-4 md:p-8">
+            <main className="min-h-screen bg-background text-foreground p-4 md:p-8">
                 <div className="max-w-7xl mx-auto">
                     <LoadingSpinner />
                 </div>
@@ -231,13 +231,13 @@ export default function PlayerComparePage() {
 
     if (isError) {
         return (
-            <main className="min-h-screen bg-neutral-950 text-neutral-200 p-4 md:p-8">
+            <main className="min-h-screen bg-background text-foreground p-4 md:p-8">
                 <div className="max-w-4xl mx-auto py-16 text-center">
-                    <h1 className="text-3xl font-bold text-white">Comparison unavailable</h1>
-                    <p className="mt-4 text-neutral-400">
+                    <h1 className="text-3xl font-bold text-foreground">Comparison unavailable</h1>
+                    <p className="mt-4 text-muted">
                         {error?.message || 'Could not load player comparison data.'}
                     </p>
-                    <Link href="/compare" className="inline-flex mt-8 items-center gap-2 px-4 py-2 rounded-full bg-neutral-900 border border-neutral-800 hover:border-neutral-600 transition-colors">
+                    <Link href="/compare" className="inline-flex mt-8 items-center gap-2 px-4 py-2 rounded-full bg-surface border border-border hover:border-muted transition-colors">
                         <ArrowLeft className="w-4 h-4" />
                         Back to Compare
                     </Link>
@@ -248,7 +248,7 @@ export default function PlayerComparePage() {
 
     if (!data) {
         return (
-            <main className="min-h-screen bg-neutral-950 text-neutral-200 p-4 md:p-8">
+            <main className="min-h-screen bg-background text-foreground p-4 md:p-8">
                 <div className="max-w-7xl mx-auto text-center py-20">
                     <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Comparison not found</h1>
                 </div>
@@ -257,27 +257,27 @@ export default function PlayerComparePage() {
     }
 
     return (
-        <main className="min-h-screen bg-neutral-950 text-neutral-200 p-4 md:p-8 relative overflow-hidden">
+        <main className="min-h-screen bg-background text-foreground p-4 md:p-8 relative overflow-hidden">
             <div className="absolute inset-0 z-0 pointer-events-none">
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-purple-900/20 via-neutral-950 to-neutral-950" />
+                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-purple-500/10 dark:from-purple-900/20 via-background to-background" />
             </div>
 
             <div className="max-w-7xl mx-auto relative z-10">
                 <Link href="/compare">
-                    <button className="mb-8 flex items-center gap-2 px-4 py-2 rounded-full bg-neutral-900 border border-neutral-800 text-neutral-400 hover:text-white hover:border-neutral-700 transition-all">
+                    <button className="mb-8 flex items-center gap-2 px-4 py-2 rounded-full bg-surface border border-border text-muted hover:text-foreground hover:border-muted transition-all">
                         <ArrowLeft className="w-4 h-4" />
                         Back to Compare
                     </button>
                 </Link>
 
                 <div className="text-center mb-12">
-                    <h1 className="text-4xl md:text-5xl font-black text-white mb-6">Player Head-to-Head</h1>
-                    <div className="inline-flex items-center gap-6 px-8 py-3 bg-neutral-900/50 border border-neutral-800 rounded-full shadow-2xl backdrop-blur-sm">
+                    <h1 className="text-4xl md:text-5xl font-black text-foreground mb-6">Player Head-to-Head</h1>
+                    <div className="inline-flex items-center gap-6 px-8 py-3 bg-surface/50 border border-border rounded-full shadow-2xl backdrop-blur-sm">
                         <span className="font-bold text-teal-400 text-xl">{data.player1.name}</span>
-                        <span className="text-neutral-600 font-black text-sm">VS</span>
+                        <span className="text-muted font-black text-sm">VS</span>
                         <span className="font-bold text-amber-400 text-xl">{data.player2.name}</span>
                     </div>
-                    <p className="mt-4 text-sm text-neutral-400">
+                    <p className="mt-4 text-sm text-muted">
                     </p>
                 </div>
 
@@ -295,52 +295,52 @@ export default function PlayerComparePage() {
                 </div>
 
                 <div className="mt-10 grid grid-cols-1 md:grid-cols-4 gap-4">
-                    <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
-                        <p className="text-xs uppercase tracking-[0.18em] text-slate-500">Rating Delta</p>
-                        <p className="mt-2 text-2xl font-black text-white">
+                    <div className="rounded-2xl border border-border bg-surface/80 p-4">
+                        <p className="text-xs uppercase tracking-[0.18em] text-muted">Rating Delta</p>
+                        <p className="mt-2 text-2xl font-black text-foreground">
                             {formatDelta(data.comparison?.metric_deltas?.overall_rating, 0)}
                         </p>
-                        <p className="text-xs text-slate-400 mt-1">EA-FC style 50-95 scale.</p>
+                        <p className="text-xs text-muted mt-1">EA-FC style 50-95 scale.</p>
                     </div>
-                    <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
-                        <p className="text-xs uppercase tracking-[0.18em] text-slate-500">Overall Score Delta</p>
-                        <p className="mt-2 text-2xl font-black text-white">
+                    <div className="rounded-2xl border border-border bg-surface/80 p-4">
+                        <p className="text-xs uppercase tracking-[0.18em] text-muted">Overall Score Delta</p>
+                        <p className="mt-2 text-2xl font-black text-foreground">
                             {formatDelta(data.comparison?.metric_deltas?.overall_score, 1)}
                         </p>
-                        <p className="text-xs text-slate-400 mt-1">Positive means {data.player1.name} leads.</p>
+                        <p className="text-xs text-muted mt-1">Positive means {data.player1.name} leads.</p>
                     </div>
-                    <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
-                        <p className="text-xs uppercase tracking-[0.18em] text-slate-500">Goals Delta</p>
-                        <p className="mt-2 text-2xl font-black text-white">
+                    <div className="rounded-2xl border border-border bg-surface/80 p-4">
+                        <p className="text-xs uppercase tracking-[0.18em] text-muted">Goals Delta</p>
+                        <p className="mt-2 text-2xl font-black text-foreground">
                             {formatDelta(data.comparison?.metric_deltas?.goals, 0)}
                         </p>
                     </div>
-                    <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
-                        <p className="text-xs uppercase tracking-[0.18em] text-slate-500">Assists Delta</p>
-                        <p className="mt-2 text-2xl font-black text-white">
+                    <div className="rounded-2xl border border-border bg-surface/80 p-4">
+                        <p className="text-xs uppercase tracking-[0.18em] text-muted">Assists Delta</p>
+                        <p className="mt-2 text-2xl font-black text-foreground">
                             {formatDelta(data.comparison?.metric_deltas?.assists, 0)}
                         </p>
                     </div>
                 </div>
 
                 <div className="mt-8 grid grid-cols-1 xl:grid-cols-5 gap-6">
-                    <section className="xl:col-span-2 rounded-3xl border border-slate-800 bg-slate-900/70 p-6">
-                        <h2 className="text-xl font-bold text-white">Performance Radar</h2>
+                    <section className="xl:col-span-2 rounded-3xl border border-border bg-surface/70 p-6">
+                        <h2 className="text-xl font-bold text-foreground">Performance Radar</h2>
                         <div className="mt-4">
                             <PlayerComparisonRadar player1={data.player1} player2={data.player2} />
                         </div>
                     </section>
 
-                    <section className="xl:col-span-3 rounded-3xl border border-slate-800 bg-slate-900/70 p-6">
-                        <h2 className="text-xl font-bold text-white">Overall Score Formula</h2>
-                        <div className="mt-2 flex items-start gap-2 text-xs text-slate-400">
+                    <section className="xl:col-span-3 rounded-3xl border border-border bg-surface/70 p-6">
+                        <h2 className="text-xl font-bold text-foreground">Overall Score Formula</h2>
+                        <div className="mt-2 flex items-start gap-2 text-xs text-muted">
                             <Info className="w-4 h-4 mt-0.5" />
                         </div>
 
                         <div className="mt-5 overflow-x-auto">
                             <table className="w-full text-sm">
                                 <thead>
-                                    <tr className="text-left text-slate-400 border-b border-slate-800">
+                                    <tr className="text-left text-muted border-b border-border">
                                         <th className="py-2 pr-3">Metric</th>
                                         <th className="py-2 pr-3">Weight</th>
                                         <th className="py-2 pr-3">{data.player1.name}</th>
@@ -370,13 +370,13 @@ export default function PlayerComparePage() {
                                         };
 
                                         return (
-                                            <tr key={row.key} className="border-b border-slate-900/80">
-                                                <td className="py-2 pr-3 text-slate-200">{row.label}</td>
-                                                <td className="py-2 pr-3 text-slate-400">{row.weight}%</td>
-                                                <td className="py-2 pr-3 text-slate-200">
+                                            <tr key={row.key} className="border-b border-border/60">
+                                                <td className="py-2 pr-3 text-foreground/90">{row.label}</td>
+                                                <td className="py-2 pr-3 text-muted">{row.weight}%</td>
+                                                <td className="py-2 pr-3 text-foreground/90">
                                                     {renderCell(row.left, data.player1)}
                                                 </td>
-                                                <td className="py-2 text-slate-200">
+                                                <td className="py-2 text-foreground/90">
                                                     {renderCell(row.right, data.player2)}
                                                 </td>
                                             </tr>
@@ -388,7 +388,7 @@ export default function PlayerComparePage() {
                     </section>
                 </div>
 
-                {data.note ? <p className="mt-6 text-xs text-neutral-500 text-center">{data.note}</p> : null}
+                {data.note ? <p className="mt-6 text-xs text-muted text-center">{data.note}</p> : null}
             </div>
         </main>
     );

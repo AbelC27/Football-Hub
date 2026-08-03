@@ -401,8 +401,8 @@ export default function Home() {
             onClick={() => setActiveTab(id)}
             className={`group relative px-6 py-3 rounded-full font-semibold transition-all duration-300 ${
                 activeTab === id
-                    ? 'bg-white text-black shadow-[0_0_20px_rgba(255,255,255,0.3)] scale-105'
-                    : 'bg-neutral-900 text-neutral-400 hover:text-white hover:bg-neutral-800 border border-neutral-800'
+                    ? 'bg-foreground text-background shadow-[0_0_20px_rgba(0,0,0,0.15)] dark:shadow-[0_0_20px_rgba(255,255,255,0.3)] scale-105'
+                    : 'bg-surface text-muted hover:text-foreground hover:bg-surface-2 border border-border'
             }`}
         >
             <div className="flex items-center gap-2">
@@ -412,8 +412,8 @@ export default function Home() {
                     <span
                         className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                             activeTab === id
-                                ? 'bg-black text-white'
-                                : 'bg-neutral-800 text-neutral-400'
+                                ? 'bg-background/20 text-background'
+                                : 'bg-surface-2 text-muted'
                         }`}
                     >
                         {count}
@@ -425,7 +425,7 @@ export default function Home() {
 
     if (bootstrapping) {
         return (
-            <main className="min-h-screen bg-neutral-950 text-neutral-200 p-4 md:p-8">
+            <main className="min-h-screen bg-background text-foreground p-4 md:p-8">
                 <div className="max-w-7xl mx-auto">
                     <LoadingSpinner />
                 </div>
@@ -434,18 +434,18 @@ export default function Home() {
     }
 
     return (
-        <main className="min-h-screen bg-neutral-950 text-neutral-200 p-4 md:p-8 relative overflow-hidden">
+        <main className="min-h-screen bg-background text-foreground p-4 md:p-8 relative overflow-hidden">
             <div className="absolute inset-0 z-0 pointer-events-none">
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-blue-900/20 via-neutral-950 to-neutral-950" />
+                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-blue-500/10 dark:from-blue-900/20 via-background to-background" />
             </div>
 
             <div className="max-w-7xl mx-auto relative z-10">
                 <div className="mb-12 text-center">
-                    <h1 className="text-5xl md:text-7xl font-black mb-6 bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400 flex items-center justify-center gap-4">
+                    <h1 className="text-5xl md:text-7xl font-black mb-6 bg-clip-text text-transparent bg-gradient-to-b from-foreground to-muted flex items-center justify-center gap-4">
                         <Sparkles className="w-12 h-12 text-blue-500" />
                         TerraBall
                     </h1>
-                    <p className="text-neutral-400 text-lg max-w-2xl mx-auto">
+                    <p className="text-muted text-lg max-w-2xl mx-auto">
                         Experience the beautiful game with real-time updates, advanced statistics, and immersive comparisons.
                     </p>
                 </div>
@@ -474,7 +474,7 @@ export default function Home() {
                         <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-8">
                             <div>
                                 {activeTab === 'standings' ? (
-                                    <div className="bg-neutral-900/50 border border-neutral-800 rounded-3xl p-6 backdrop-blur-sm">
+                                    <div className="bg-surface/50 border border-border rounded-3xl p-6 backdrop-blur-sm">
                                         <StandingsTable
                                             leagueId={selectedLeague}
                                             leagueName={leagues.find((l) => l.id === selectedLeague)?.name}
@@ -489,11 +489,11 @@ export default function Home() {
                                                 {sortedDates.map((date) => (
                                                     <div key={date}>
                                                         <div className="flex items-center gap-4 mb-6">
-                                                            <div className="h-px flex-1 bg-gradient-to-r from-transparent via-neutral-800 to-transparent" />
-                                                            <h3 className="text-xl font-bold text-neutral-400 uppercase tracking-widest">
+                                                            <div className="h-px flex-1 bg-gradient-to-r from-transparent via-border to-transparent" />
+                                                            <h3 className="text-xl font-bold text-muted uppercase tracking-widest">
                                                                 {date}
                                                             </h3>
-                                                            <div className="h-px flex-1 bg-gradient-to-r from-transparent via-neutral-800 to-transparent" />
+                                                            <div className="h-px flex-1 bg-gradient-to-r from-transparent via-border to-transparent" />
                                                         </div>
 
                                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -511,14 +511,14 @@ export default function Home() {
                                                 <div ref={sentinelRef} className="h-10 w-full" aria-hidden />
 
                                                 {activeState?.loading && activeMatches.length > 0 && (
-                                                    <div className="flex items-center justify-center gap-2 py-6 text-neutral-400">
+                                                    <div className="flex items-center justify-center gap-2 py-6 text-muted">
                                                         <Loader2 className="w-4 h-4 animate-spin" />
                                                         <span className="text-sm">Loading more...</span>
                                                     </div>
                                                 )}
 
                                                 {!activeState?.hasMore && activeMatches.length >= PAGE_SIZE && (
-                                                    <div className="text-center py-6 text-neutral-600 text-sm">
+                                                    <div className="text-center py-6 text-muted text-sm">
                                                         You've reached the end.
                                                     </div>
                                                 )}

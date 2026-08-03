@@ -20,10 +20,10 @@ export default function ComparePage() {
     };
 
     return (
-        <main className="min-h-screen bg-neutral-950 text-neutral-200 p-4 md:p-8 relative overflow-hidden">
+        <main className="min-h-screen bg-background text-foreground p-4 md:p-8 relative overflow-hidden">
             {/* Background Beams/Gradient */}
             <div className="absolute inset-0 z-0 pointer-events-none">
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-purple-900/20 via-neutral-950 to-neutral-950" />
+                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-purple-500/10 dark:from-purple-900/20 via-background to-background" />
             </div>
 
             <div className="max-w-4xl mx-auto relative z-10">
@@ -31,7 +31,7 @@ export default function ComparePage() {
                     <h1 className="text-5xl font-black mb-6 bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-600">
                         Head-to-Head Comparison
                     </h1>
-                    <p className="text-neutral-400 text-lg">
+                    <p className="text-muted text-lg">
                         Compare two teams or players side by side to see who comes out on top.
                     </p>
                 </div>
@@ -45,8 +45,8 @@ export default function ComparePage() {
                             setSelected2(null);
                         }}
                         className={`px-8 py-3 rounded-full font-bold transition-all duration-300 border ${searchType === 'teams'
-                            ? 'bg-white text-black border-white shadow-[0_0_20px_rgba(255,255,255,0.3)]'
-                            : 'bg-neutral-900 text-neutral-400 border-neutral-800 hover:border-neutral-600 hover:text-neutral-200'
+                            ? 'bg-foreground text-background border-foreground shadow-[0_0_20px_rgba(0,0,0,0.15)] dark:shadow-[0_0_20px_rgba(255,255,255,0.3)]'
+                            : 'bg-surface text-muted border-border hover:border-muted hover:text-foreground'
                             }`}
                     >
                         Compare Teams
@@ -58,15 +58,15 @@ export default function ComparePage() {
                             setSelected2(null);
                         }}
                         className={`px-8 py-3 rounded-full font-bold transition-all duration-300 border ${searchType === 'players'
-                            ? 'bg-white text-black border-white shadow-[0_0_20px_rgba(255,255,255,0.3)]'
-                            : 'bg-neutral-900 text-neutral-400 border-neutral-800 hover:border-neutral-600 hover:text-neutral-200'
+                            ? 'bg-foreground text-background border-foreground shadow-[0_0_20px_rgba(0,0,0,0.15)] dark:shadow-[0_0_20px_rgba(255,255,255,0.3)]'
+                            : 'bg-surface text-muted border-border hover:border-muted hover:text-foreground'
                             }`}
                     >
                         Compare Players
                     </button>
                 </div>
 
-                <div className="bg-neutral-900/50 border border-neutral-800 rounded-3xl p-8 backdrop-blur-sm shadow-2xl">
+                <div className="bg-surface/50 border border-border rounded-3xl p-8 backdrop-blur-sm shadow-2xl">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
                         {/* Selection 1 */}
                         <SearchableSelect
@@ -125,8 +125,8 @@ export default function ComparePage() {
                             onClick={handleCompare}
                             disabled={!selected1 || !selected2}
                             className={`px-12 py-4 rounded-full font-bold text-lg transition-all duration-300 ${selected1 && selected2
-                                ? 'bg-white text-black shadow-[0_0_30px_rgba(255,255,255,0.3)] hover:scale-105'
-                                : 'bg-neutral-800 text-neutral-500 cursor-not-allowed'
+                                ? 'bg-foreground text-background shadow-[0_0_30px_rgba(0,0,0,0.15)] dark:shadow-[0_0_30px_rgba(255,255,255,0.3)] hover:scale-105'
+                                : 'bg-surface-2 text-muted cursor-not-allowed'
                                 }`}
                         >
                             Start Comparison

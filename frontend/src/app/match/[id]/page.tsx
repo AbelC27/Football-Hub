@@ -23,7 +23,7 @@ const WS_URL = 'ws://localhost:8000/ws/live';
 
 function MatchPageLoadingState() {
     return (
-        <main className="min-h-screen bg-neutral-950 text-neutral-200 px-4 py-6 md:px-8 md:py-10">
+        <main className="min-h-screen bg-background text-foreground px-4 py-6 md:px-8 md:py-10">
             <div className="mx-auto max-w-6xl space-y-5">
                 <Skeleton className="h-5 w-44" />
                 <Card>
@@ -60,7 +60,7 @@ function MatchPageErrorState({
     onRetry: () => void;
 }) {
     return (
-        <main className="min-h-screen bg-neutral-950 text-neutral-200 px-4 py-6 md:px-8 md:py-10">
+        <main className="min-h-screen bg-background text-foreground px-4 py-6 md:px-8 md:py-10">
             <div className="mx-auto max-w-2xl">
                 <Card>
                     <CardHeader>
@@ -73,7 +73,7 @@ function MatchPageErrorState({
                         <p>{message}</p>
                         <button
                             onClick={onRetry}
-                            className="inline-flex items-center gap-2 rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-neutral-700 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-300"
+                            className="inline-flex items-center gap-2 rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition hover:opacity-90"
                         >
                             <RefreshCw className="h-4 w-4" />
                             Retry
