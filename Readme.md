@@ -17,7 +17,7 @@ Scope is focused on Top 5 European leagues plus UEFA Champions League.
 - Frontend: Next.js 16, React 19, TypeScript, Tailwind CSS 4
 - Backend: FastAPI, SQLAlchemy, APScheduler
 - Database: PostgreSQL 15 (Docker)
-- AI/ML: PyTorch, scikit-learn
+- AI/ML: PyTorch, scikit-learn random
 - Data providers: football-data.org, API-Football, TheSportsDB
 
 ## Repository Structure
